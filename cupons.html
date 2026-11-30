@@ -249,7 +249,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 30px;color:var(--mut);font-
   </div>
   <div class="lin">
     <div class="campo"><label for="v-data">Data</label><input id="v-data" type="date"></div>
-    <div class="campo" data-c="cons"><label for="v-cons">Consultor responsável</label><select id="v-cons"></select><small class="sub" id="v-lanc" style="display:block;margin-top:4px"></small></div>
+    <div class="campo" data-c="cons"><label for="v-cons">Quem fechou a venda</label><select id="v-cons"></select><small class="sub" id="v-lanc" style="display:block;margin-top:4px"></small></div>
   </div>
   <div class="campo" id="v-ind-c"><label for="v-ind">Indicado por (opcional)</label><input id="v-ind" list="dl-indicadores" placeholder="Nome ou código de quem indicou"><datalist id="dl-indicadores"></datalist><div class="info" id="v-ind-info"></div></div>
   <div class="campo"><label for="v-obs">Observação</label><input id="v-obs"></div>
@@ -544,8 +544,9 @@ function abrirVenda(id,tipo){
    $('v-dep').checked=!!(l&&l.wpp_responsavel);$('v-resp').value=(l&&l.responsavel_nome)||'';$('v-wpp2').value=(l&&l.wpp_responsavel&&l.whatsapp)||'';depMudou()}
   if(tipo){const r=document.querySelector('input[name=v-tipo][value='+tipo+']');if(r)r.checked=true}
   $('op-outro').hidden=!(regras().ja_anual_qualquer_plano||(l&&l.venda_tipo==='outro'));
-  {const eq=acessos().filter(x=>x.papel==='consultor').map(x=>x.nome),cand=[l&&l.venda_consultor,l&&l.consultora_id,usuario].find(n=>n&&eq.includes(n)),atual=cand||'';const ops=[...eq];if(l&&l.venda_consultor&&!ops.includes(l.venda_consultor))ops.push(l.venda_consultor);
-   $('v-cons').innerHTML='<option value="">Escolha quem atendeu</option>'+ops.map(n=>'<option'+(n===atual?' selected':'')+'>'+esc(n)+'</option>').join('');
+  {const cons0=acessos().filter(x=>x.papel==='consultor').map(x=>x.nome),lid0=acessos().filter(x=>x.papel==='lideranca'||x.papel==='direcao').map(x=>x.nome),eq=[...cons0,...lid0],cand=[l&&l.venda_consultor,l&&l.consultora_id,usuario].find(n=>n&&eq.includes(n)),atual=cand||'';const ops=[...eq];if(l&&l.venda_consultor&&!ops.includes(l.venda_consultor))ops.push(l.venda_consultor);
+   const opt=n=>'<option'+(n===atual?' selected':'')+'>'+esc(n)+'</option>';
+   $('v-cons').innerHTML='<option value="">Escolha quem fechou a venda</option><optgroup label="Consultores">'+ops.filter(n=>cons0.includes(n)).map(opt).join('')+'</optgroup>'+(lid0.length?'<optgroup label="Liderança e direção">'+ops.filter(n=>lid0.includes(n)).map(opt).join('')+'</optgroup>':'')+ops.filter(n=>!eq.includes(n)).map(opt).join('');
    const lp=(l&&l.venda_lancado_por)||usuario;$('v-lanc').textContent='Lançado por '+lp+(l&&l.venda_lancado_por?'':' (você)')+'. O responsável é quem atendeu o aluno.'}
   $('v-desfazer').hidden=!(l&&(ehPart(l)||l.venda_tipo==='outro'));
   mostrarSel();tipoMudou();
@@ -661,8 +662,8 @@ async function salvarVenda(){
     if(v){const i=leads.find(x=>x.codigo&&x.codigo.toUpperCase()===v.toUpperCase());if(!i){err.textContent='O código de quem indicou não foi encontrado.';return}if(l&&i.id===l.id){err.textContent='A pessoa não pode indicar a si mesma.';return}indCod=i}
   }
   if(t==='outro'&&!indCod&&!(l&&l.indicado_por_codigo)){err.textContent='Outro plano só se registra para amigo indicado. Informe quem indicou.';return}
-  const cons=$('v-cons').value.trim();if(!cons){document.querySelector('[data-c=cons]').classList.add('inv');err.textContent='Escolha o consultor responsável pela venda.';return}
-  if(!acessos().some(x=>x.papel==='consultor'&&x.nome===cons)&&!(vendaLead&&vendaLead.venda_consultor===cons)){document.querySelector('[data-c=cons]').classList.add('inv');err.textContent='O responsável precisa ser um consultor de vendas (Nathália, Pedro ou Jéssica).';return}
+  const cons=$('v-cons').value.trim();if(!cons){document.querySelector('[data-c=cons]').classList.add('inv');err.textContent='Escolha quem fechou a venda.';return}
+  if(!acessos().some(x=>['consultor','lideranca','direcao'].includes(x.papel)&&x.nome===cons)&&!(vendaLead&&vendaLead.venda_consultor===cons)){document.querySelector('[data-c=cons]').classList.add('inv');err.textContent='Escolha quem fechou a venda: um consultor, a liderança ou a direção.';return}
   const lancado=(l&&l.venda_lancado_por)||usuario||null;
   const cond=(t==='novo'||t==='renovacao')&&ehCondicao();
   if(cond&&!$('v-cmot').value.trim()){document.querySelector('[data-c=cmot]').classList.add('inv');err.textContent='Informe o motivo da condição especial.';return}
