@@ -547,7 +547,7 @@ function abrirVenda(id,tipo){
   {const cons0=acessos().filter(x=>x.papel==='consultor').map(x=>x.nome),lid0=acessos().filter(x=>x.papel==='lideranca'||x.papel==='direcao').map(x=>x.nome),eq=[...cons0,...lid0],cand=[l&&l.venda_consultor,l&&l.consultora_id,usuario].find(n=>n&&eq.includes(n)),atual=cand||'';const ops=[...eq];if(l&&l.venda_consultor&&!ops.includes(l.venda_consultor))ops.push(l.venda_consultor);
    const opt=n=>'<option'+(n===atual?' selected':'')+'>'+esc(n)+'</option>';
    $('v-cons').innerHTML='<option value="">Escolha quem fechou a venda</option><optgroup label="Consultores">'+ops.filter(n=>cons0.includes(n)).map(opt).join('')+'</optgroup>'+(lid0.length?'<optgroup label="Liderança e direção">'+ops.filter(n=>lid0.includes(n)).map(opt).join('')+'</optgroup>':'')+ops.filter(n=>!eq.includes(n)).map(opt).join('');
-   const lp=(l&&l.venda_lancado_por)||usuario;$('v-lanc').textContent='Lançado por '+lp+(l&&l.venda_lancado_por?'':' (você)')+'. O responsável é quem atendeu o aluno.'}
+   const lp=(l&&l.venda_lancado_por)||usuario;$('v-lanc').textContent='Lançado por '+lp+(l&&l.venda_lancado_por?'':' (você)')+'. Escolha quem fechou a venda. Numa venda já lançada, trocar exige o PIN da liderança, da direção ou do administrador.'}
   $('v-desfazer').hidden=!(l&&(ehPart(l)||l.venda_tipo==='outro'));
   mostrarSel();tipoMudou();
   $('dl-indicadores').innerHTML=leads.filter(x=>x.codigo).map(x=>'<option value="'+esc(x.codigo)+'">'+esc(x.nome)+'</option>').join('');
