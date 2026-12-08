@@ -140,14 +140,15 @@
   <div class="mhead"><h2>Importar lista para um funil</h2><button class="x" onclick="$('m-imp').classList.remove('on')" aria-label="Fechar">×</button></div>
   <div class="lin">
     <div class="campo"><label for="i-funil">Funil de destino</label><select id="i-funil"></select></div>
-    <div class="campo"><label for="i-de">Vencimento de (opcional)</label><input type="date" id="i-de" onchange="prevImp()"></div>
-    <div class="campo"><label for="i-ate">até (opcional)</label><input type="date" id="i-ate" onchange="prevImp()"></div>
+    <div class="campo i-per"><label for="i-de">Vencimento de (opcional)</label><input type="date" id="i-de" onchange="prevImp()"></div>
+    <div class="campo i-per"><label for="i-ate">até (opcional)</label><input type="date" id="i-ate" onchange="prevImp()"></div>
   </div>
-  <div class="campo"><label>Origem dos alunos</label>
+  <div class="campo" id="i-fonte-c"><label>Origem dos alunos</label>
     <div class="chips"><label><input type="radio" name="i-fonte" value="arquivo" checked onchange="fonteImp()"> Planilha nova do SCA (xlsx ou csv)</label><label><input type="radio" name="i-fonte" value="base" onchange="fonteImp()"> Alunos já importados no Hub (pelo vencimento)</label></div></div>
   <div class="campo" id="i-arq-c"><input type="file" id="i-arq" accept=".xls,.xlsx,.csv,.html,.htm"></div>
   <div id="i-map" hidden><div class="info" style="margin-bottom:6px">Confira as colunas da planilha:</div><div class="imp-cols" id="i-cols"></div></div>
   <div class="info" id="i-prev" style="margin:10px 0;font-weight:600"></div>
+  <div id="i-dup-c" hidden style="border:1px solid #F5C2BE;background:#FFF5F4;border-radius:10px;padding:10px 12px;margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">Cadastros duplicados: não serão importados</b><button class="btn sm" onclick="copiarDup()">Copiar a lista</button></div><div class="info" style="margin:2px 0 6px">Essas pessoas já estão no Hub (ou aparecem duas vezes na planilha). Confira cada uma antes de cadastrar de novo.</div><div id="i-dup" style="max-height:220px;overflow:auto;font-size:13.5px"></div></div>
   <div id="i-dist-c" hidden><b>Divisão entre os consultores</b> <span class="info">· quem já vem com consultor na planilha fica com ele. Os que sobrarem ficam sem consultor e cada um assume.</span><div class="imp-dist" id="i-dist"></div></div>
   <div class="erro" id="i-erro"></div>
   <div class="rod"><span style="flex:1"></span><button class="btn" onclick="$('m-imp').classList.remove('on')">Cancelar</button><button class="btn pri" id="i-ok" onclick="importar()" disabled>Importar</button></div>
@@ -156,7 +157,7 @@
 <script>
 let FUN='leads';try{FUN=localStorage.getItem('axi_funil')||'leads'}catch(e){}
 let leads=[],atual=null,etapaAlvo=null,arrastando=null;
-const ORIGEM={base_sca:'Aluno (SCA)',trafego_pago:'Anúncio',indicacao_digital:'Indicação',indicacao:'Indicação',whatsapp:'WhatsApp',instagram:'Instagram',balcao:'Balcão',outro:'Outro'};
+const ORIGEM={base_sca:'Aluno (SCA)',sca_lead:'Lista do SCA',trafego_pago:'Anúncio',indicacao_digital:'Indicação',indicacao:'Indicação',whatsapp:'WhatsApp',instagram:'Instagram',balcao:'Balcão',outro:'Outro'};
 const CANAL={ligacao:'Ligação',mensagem:'Mensagem',ligacao_mensagem:'Ligação e mensagem',presencial:'Presencial',nenhum:'Mudança de etapa'};
 const RES={sem_resposta:'Sem resposta',respondeu:'Respondeu',agendou:'Agendou',compareceu:'Compareceu',fechou_anual:'Fechou o anual',fechou_mensal:'Fechou mensal ou outro plano',perdido:'Perdido'};
 const RES_ETAPA={sem_resposta:null,respondeu:'atendimento',agendou:'agendado',compareceu:'compareceu',fechou_anual:'fechado',fechou_mensal:'fechado',perdido:'perdido'};
@@ -267,10 +268,12 @@ const ICAMPOS={mat:'Matrícula',nome:'Nome',tel:'Telefone / WhatsApp',plano:'Pla
 const IPISTAS={mat:/^(c[oó]d|matr|cadastro|n[uú]mero|id\b)/i,nome:/nome/i,tel:/(fone|celular|whats|telefone|contato)/i,plano:/^plano|periodic/i,fim:/(fim|t[eé]rmino|vencimento|validade|final)/i,cons:/(consult|respons|vendedor)/i};
 function abrirImp(){
   imp={rows:[],head:[],map:{}};$('i-arq').value='';$('i-map').hidden=true;$('i-erro').textContent='';$('i-prev').textContent='';$('i-dist-c').hidden=true;$('i-ok').disabled=true;
-  $('i-funil').innerHTML=axFunis().filter(f=>f.lista).map(f=>'<option value="'+f.id+'"'+(f.id===FUN?' selected':'')+'>'+esc(f.nome)+'</option>').join('');
+  $('i-funil').innerHTML='<option value="leads"'+(FUN==='leads'?' selected':'')+'>Leads novos (checa duplicados)</option>'+axFunis().filter(f=>f.lista).map(f=>'<option value="'+f.id+'"'+(f.id===FUN?' selected':'')+'>'+esc(f.nome)+'</option>').join('');
   if(FUN==='renovacao'){const d=new Date(),y=d.getFullYear(),m=d.getMonth();$('i-de').value=iso(new Date(y,m,1,12));$('i-ate').value=iso(new Date(y,m+2,0,12))}else{$('i-de').value='';$('i-ate').value=''}
-  document.querySelector('input[name=i-fonte][value=arquivo]').checked=true;fonteImp();$('m-imp').classList.add('on');
+  document.querySelector('input[name=i-fonte][value=arquivo]').checked=true;$('m-imp').classList.add('on');funilImp();
 }
+function ehLeadsImp(){return $('i-funil').value==='leads'}
+function funilImp(){const ld=ehLeadsImp();document.querySelectorAll('.i-per').forEach(e=>e.hidden=ld);$('i-fonte-c').hidden=ld;if(ld){$('i-de').value='';$('i-ate').value='';document.querySelector('input[name=i-fonte][value=arquivo]').checked=true}fonteImp()}
 function fonteImp(){const b=document.querySelector('input[name=i-fonte]:checked').value==='base';$('i-arq-c').hidden=b;$('i-map').hidden=b||!imp.head.length;prevImp()}
 $('i-arq').addEventListener('change',async ev=>{
   const f=ev.target.files[0];if(!f)return;$('i-erro').textContent='';
@@ -304,11 +307,23 @@ function linhasImp(){
     todos.filter(l=>(l.origem==='base_sca'||l.venda_tipo==='ja_anual')&&!l.venda_anual&&noPeriodo((l.respostas||{}).plano_fim)).forEach(l=>out.push({existe:l,nome:l.nome,cons:l.consultora_id||''}));
     return out;
   }
-  const visto=new Set();
+  const visto=new Set(),ld=ehLeadsImp(),vT=new Map(),vM=new Map(),vN=new Map();
   for(const r of imp.rows){
     const nome=tNome(cel(r,'nome'));if(nome.length<3)continue;
     const mat=String(cel(r,'mat')).trim().replace(/\.0$/,''),tel=tNorm(cel(r,'tel')),fim=dISO(cel(r,'fim'));
     if(!noPeriodo(fim))continue;
+    if(ld){
+      let cons=String(cel(r,'cons')).trim();const ce=axConsultores().find(n=>norm(n)===norm(cons)||norm(primeiroNome(n))===norm(primeiroNome(cons)));cons=ce||'';
+      const nn=norm(nome),mu=mat.toUpperCase(),mot=[];let ach=null;
+      if(tel){ach=todos.find(l=>(l.whatsapp_norm||'')==='55'+tel);if(ach)mot.push('mesmo telefone')}
+      if(mu){const a=todos.find(l=>String(l.matricula||'').toUpperCase()===mu||String(l.codigo||'').toUpperCase()===mu);if(a){ach=ach||a;mot.push('mesma matrícula ou código')}}
+      {const a=todos.find(l=>norm(l.nome||'')===nn);if(a){ach=ach||a;mot.push('mesmo nome')}}
+      let dup=null;
+      if(ach)dup={motivo:mot.join(', '),onde:ach};
+      else{const pl=(tel&&vT.get(tel))||(mu&&vM.get(mu))||vN.get(nn);if(pl)dup={motivo:'aparece mais de uma vez na planilha',onde:null}}
+      if(tel)vT.set(tel,nome);if(mu)vM.set(mu,nome);vN.set(nn,nome);
+      out.push({nome,mat,tel,fim,plano:String(cel(r,'plano')).trim(),cons,existe:null,dup});continue;
+    }
     const chave=mat||tel+'|'+nome;if(visto.has(chave))continue;visto.add(chave);
     let cons=String(cel(r,'cons')).trim();const ce=axConsultores().find(n=>norm(n)===norm(cons)||norm(primeiroNome(n))===norm(primeiroNome(cons)));cons=ce||'';
     const existe=(mat&&todos.find(l=>String(l.matricula||'').toUpperCase()===mat.toUpperCase()))||(tel&&todos.find(l=>l.whatsapp_norm==='55'+tel&&norm(primeiroNome(l.nome))===norm(primeiroNome(nome))))||null;
@@ -320,6 +335,8 @@ function prevImp(){
   if(!$('m-imp').classList.contains('on'))return;
   const base=document.querySelector('input[name=i-fonte]:checked').value==='base';
   if(!base&&!imp.rows.length){$('i-prev').textContent='Escolha a planilha.';$('i-ok').disabled=true;$('i-dist-c').hidden=true;return}
+  $('i-dup-c').hidden=true;
+  if(ehLeadsImp())return prevImpLeads();
   const ls=linhasImp(),fid=$('i-funil').value,ja=ls.filter(x=>x.existe&&funilDe(x.existe)===fid).length,sem=ls.filter(x=>!x.cons&&!(x.existe&&(x.existe.consultora_id||x.existe.venda_anual))).length;
   $('i-prev').textContent=ls.length+' aluno(s) para o funil'+(ja?' ('+ja+' já estão nele)':'')+'. '+ls.filter(x=>x.existe).length+' já existem no Hub e serão aproveitados. '+sem+' sem consultor.';
   const cons=axEquipe().filter(n=>((AX_CAMP.acessos||[]).find(a=>a.nome===n)||{}).papel==='consultor');
@@ -329,9 +346,26 @@ function prevImp(){
   $('i-dist-c').hidden=!sem;$('i-ok').disabled=!ls.length;
   function sobra(){const t=[...$('i-dist').querySelectorAll('input')].reduce((a,i)=>a+(parseInt(i.value,10)||0),0);$('i-sobra').textContent=Math.max(0,sem-t)+(t>sem?' (passou de '+sem+')':'')}
 }
-$('i-funil').addEventListener('change',prevImp);
+$('i-funil').addEventListener('change',funilImp);
+function ondeDup(l){if(!l)return '';let f=null,t='';try{f=funilDe(l)}catch(e){}if(l.venda_anual)t='já comprou o anual';else if(!f)t=l.oculto?'oculto':'fora dos funis';else{t=(funilObj(f)||{}).nome||'';try{const n=etapaNome(l);if(n)t+=' · '+n}catch(e){}}return t+(l.consultora_id?' · '+l.consultora_id:'')}
+let dupAtual=[];
+function prevImpLeads(){
+  $('i-dup-c').hidden=true;
+  if(!imp.rows.length){$('i-prev').textContent='Escolha a planilha.';$('i-ok').disabled=true;$('i-dist-c').hidden=true;return}
+  const ls=linhasImp(),ok=ls.filter(x=>!x.dup),dp=ls.filter(x=>x.dup),semTel=ok.filter(x=>!x.tel).length,sem=ok.filter(x=>!x.cons).length;
+  dupAtual=dp;
+  $('i-prev').textContent=ok.length+' lead(s) novo(s) para importar'+(semTel?' ('+semTel+' sem telefone)':'')+'. '+dp.length+' duplicado(s) ficam de fora. '+sem+' sem consultor.';
+  if(dp.length){$('i-dup').innerHTML=dp.map(x=>'<div style="padding:4px 0;border-top:1px solid #F5C2BE"><b>'+esc(x.nome)+'</b>'+(x.tel?' · '+esc(tFmt(x.tel)):'')+(x.mat?' · '+esc(x.mat):'')+'<br><span class="info">'+esc(x.dup.motivo)+(x.dup.onde?' · no Hub como <b>'+esc(x.dup.onde.nome)+'</b> ('+esc(ondeDup(x.dup.onde))+')':'')+'</span></div>').join('');$('i-dup-c').hidden=false}
+  const cons=axEquipe().filter(n=>((AX_CAMP.acessos||[]).find(a=>a.nome===n)||{}).papel==='consultor');
+  const per=cons.length?Math.floor(sem/cons.length):0;let resto=sem-per*cons.length;
+  $('i-dist').innerHTML=cons.map(n=>{const v=per+(resto-->0?1:0);return '<span>'+esc(n)+'</span><input type="number" min="0" data-n="'+esc(n)+'" value="'+v+'">'}).join('')+'<span class="info">Ficam sem consultor</span><span class="info" id="i-sobra"></span>';
+  $('i-dist').querySelectorAll('input').forEach(i=>i.oninput=sobra);sobra();
+  $('i-dist-c').hidden=!sem;$('i-ok').disabled=!ok.length;
+  function sobra(){const t=[...$('i-dist').querySelectorAll('input')].reduce((a,i)=>a+(parseInt(i.value,10)||0),0);$('i-sobra').textContent=Math.max(0,sem-t)+(t>sem?' (passou de '+sem+')':'')}
+}
+function copiarDup(){const t=dupAtual.map(x=>x.nome+(x.tel?' | '+tFmt(x.tel):'')+(x.mat?' | '+x.mat:'')+' | '+x.dup.motivo+(x.dup.onde?' | no Hub: '+x.dup.onde.nome:'')).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Lista copiada'),()=>toast('Não foi possível copiar'))}
 async function importar(){
-  const ls=linhasImp(),fid=$('i-funil').value,b=$('i-ok');if(!ls.length)return;
+  const ld=ehLeadsImp(),ls=ld?linhasImp().filter(x=>!x.dup):linhasImp(),fid=$('i-funil').value,b=$('i-ok');if(!ls.length)return;
   const fila=[];$('i-dist').querySelectorAll('input').forEach(i=>{for(let k=0;k<(parseInt(i.value,10)||0);k++)fila.push(i.dataset.n)});
   b.disabled=true;b.textContent='Importando...';let ok=0,erro=0;const novos=[];
   try{
@@ -345,7 +379,8 @@ async function importar(){
         if(!l.consultora_id&&cons)d.consultora_id=cons;
         if(x.tel&&!l.whatsapp_norm){d.whatsapp=tFmt(x.tel);d.whatsapp_norm='55'+x.tel}
         try{await axPatchLead(l.id,d);ok++}catch(e){erro++}
-      }else novos.push({academia_id:AXI.AC,campanha_id:AX_CAMP.id,campanha_slug:AXI.SLUG,nome:x.nome,matricula:x.mat||null,whatsapp:x.tel?tFmt(x.tel):null,whatsapp_norm:x.tel?'55'+x.tel:null,origem:'base_sca',origem_primeira:'base_sca',funil:fid,etapa:'lista',consultora_id:cons||null,consentimento:true,status:'novo',respostas:resp,historico:[{data:new Date().toISOString(),campanha:AXI.SLUG,origem:'base_sca',por:AX_USER.nome,funil:fid}]});
+      }else if(ld){const ag=new Date().toISOString();novos.push({academia_id:AXI.AC,campanha_id:AX_CAMP.id,campanha_slug:AXI.SLUG,nome:x.nome,matricula:x.mat||null,whatsapp:x.tel?tFmt(x.tel):null,whatsapp_norm:x.tel?'55'+x.tel:null,origem:'sca_lead',origem_primeira:'sca_lead',funil:null,etapa:'novo',consultora_id:cons||null,consentimento:true,status:'novo',respostas:resp,historico:[{data:ag,campanha:AXI.SLUG,origem:'sca_lead',por:AX_USER.nome,importado:true}]})}
+      else novos.push({academia_id:AXI.AC,campanha_id:AX_CAMP.id,campanha_slug:AXI.SLUG,nome:x.nome,matricula:x.mat||null,whatsapp:x.tel?tFmt(x.tel):null,whatsapp_norm:x.tel?'55'+x.tel:null,origem:'base_sca',origem_primeira:'base_sca',funil:fid,etapa:'lista',consultora_id:cons||null,consentimento:true,status:'novo',respostas:resp,historico:[{data:new Date().toISOString(),campanha:AXI.SLUG,origem:'base_sca',por:AX_USER.nome,funil:fid}]});
     }
     for(let i=0;i<novos.length;i+=50){
       const lote=novos.slice(i,i+50);
@@ -353,7 +388,7 @@ async function importar(){
       catch(e){for(const n of lote){try{await axApi(AXI.P+'leads',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(n)});ok++}catch(e2){erro++}}}
     }
     $('m-imp').classList.remove('on');FUN=fid;try{localStorage.setItem('axi_funil',fid)}catch(e){}
-    await carregar();toast(ok+' aluno(s) no funil'+(erro?'. '+erro+' com erro (rode o SQL dos funis)':''));
+    await carregar();toast(ok+(ld?' lead(s) importado(s)'+(dupAtual.length?', '+dupAtual.length+' duplicado(s) ficaram de fora':''):' aluno(s) no funil')+(erro?'. '+erro+' com erro (rode o SQL dos funis)':''));
   }catch(e){$('i-erro').textContent='Erro: '+String(e.message).slice(0,140)}
   finally{b.disabled=false;b.textContent='Importar'}
 }

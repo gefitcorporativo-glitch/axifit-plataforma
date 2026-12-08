@@ -148,7 +148,7 @@ function render(){
   const ds=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);ds.push(iso(d))}
   const cont=ds.map(d=>lk.filter(l=>iso(l.created_at)===d).length),mx=Math.max(1,...cont);
   $('dias').innerHTML=ds.map((d,i)=>'<div class="d'+(d===hoje()?' h':'')+'"><b>'+(cont[i]||'')+'</b><i style="height:'+Math.round(cont[i]/mx*100)+'%"></i>'+d.slice(8)+'</div>').join('');
-  const ori={};lk.forEach(l=>{const o={trafego_pago:'Anúncios',indicacao_digital:'Indicação',indicacao:'Indicação',whatsapp:'WhatsApp',instagram:'Instagram',balcao:'Balcão'}[l.origem]||'Outros';ori[o]=(ori[o]||0)+1});
+  const ori={};lk.forEach(l=>{const o={sca_lead:'Lista do SCA',trafego_pago:'Anúncios',indicacao_digital:'Indicação',indicacao:'Indicação',whatsapp:'WhatsApp',instagram:'Instagram',balcao:'Balcão'}[l.origem]||'Outros';ori[o]=(ori[o]||0)+1});
   renderAdm();
   $('origens').textContent='Origem: '+(Object.entries(ori).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(' · ')||'sem leads ainda');
 }
