@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Central de Leads · AxiFit</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="axi-comum.js?v=20261208b"></script>
-<script src="scripts-lancamento.js?v=20261208b"></script>
+<script src="axi-comum.js?v=20261208c"></script>
+<script src="scripts-lancamento.js?v=20261208c"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 .conf{border:1.5px solid #E10600;background:#FFF5F4;border-radius:12px;padding:12px 14px;margin-bottom:12px}.conf .cb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
@@ -61,6 +61,16 @@
 .ct b{display:inline-flex;width:21px;height:21px;border-radius:50%;align-items:center;justify-content:center;background:#8A9099;color:#fff;font-size:12px}
 .c2>.ct{color:var(--red)}.c2>.ct b{background:var(--red)}.c3 .ct{color:#2F6FAE}.c3 .ct b{background:#2F6FAE}
 .ct.sub{margin:14px 0 8px;padding-top:12px;border-top:1px dashed #F4B4AE}
+.cb2{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.cb2 h4{margin:0 0 8px;font:600 13px Inter,sans-serif;color:#3A4049;display:flex;align-items:center;gap:6px}
+.cb2 h4 .info{margin-left:auto;font-weight:500}
+.pf{display:flex;gap:6px;flex-wrap:wrap}.pf button{font:600 12.5px Inter;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer}
+.pf button.on{background:#14171C;color:#fff;border-color:#14171C}.pf button.on.p5{background:#15803D;border-color:#15803D}.pf button.on.p95{background:#B45309;border-color:#B45309}
+.cb2 textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px/1.4 Inter,sans-serif;resize:vertical;box-sizing:border-box}
+.nota{border-left:3px solid #F4B4AE;padding:4px 8px;margin:6px 0;font-size:13.5px}.nota .q{font-size:11.5px;color:var(--mut)}
+.chk label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:13.5px;cursor:pointer;border-bottom:1px solid #F1F2F4}
+.chk .q{font-size:11.5px;color:var(--mut);display:block}
+.mini{font-size:12.5px;padding:4px 8px;border-radius:7px;border:1px solid var(--line)}
 .c1 .dados{grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--line)}
 .c2 .rod{position:sticky;bottom:-14px;background:#FFF7F6;margin:auto -16px -14px;padding:10px 16px 14px;border-top:1px solid #F4B4AE}
 .hist{font-size:13.5px}
@@ -112,13 +122,14 @@
   <div class="l3">
   <section class="lc c1"><div class="ct"><b>1</b>Cliente</div>
     <div class="dados" id="l-dados"></div>
+    <a class="btn wa" id="l-wa" target="_blank" rel="noopener" style="width:100%;justify-content:center;margin-bottom:10px">Abrir conversa no WhatsApp</a>
+    <div class="campo" data-c="resp" id="l-resp-c" hidden><label for="l-resp">Consultor responsável</label><select id="l-resp"></select></div>
     <div class="conf" id="l-conf" hidden>
     <b>Este contato foi cadastrado no começo do lançamento. Confira no SCA:</b>
     <div class="cb"><button class="btn pri" onclick="confAcao('lead')">Ainda é lead: seguir na cadência</button><button class="btn" onclick="confAcao('venda')">Comprou: registrar a venda</button><button class="btn" onclick="confAcao('aluno')">Já era aluno, não comprou no lançamento</button></div>
     <div class="info">Se for lead, ele volta para Leads novos com contato marcado para hoje. Nada é apagado.</div>
   </div>
-    <div class="campo" data-c="resp" id="l-resp-c" hidden><label for="l-resp">Consultor responsável</label><select id="l-resp"></select></div>
-    <a class="btn wa" id="l-wa" target="_blank" rel="noopener" style="width:100%;justify-content:center">Abrir conversa no WhatsApp</a>
+    <div id="l-cli"></div>
   </section>
   <section class="lc c2"><div class="ct"><b>2</b>O que fazer agora<a href="#" onclick="document.querySelector('#m-lead .reg').scrollIntoView({behavior:'smooth',block:'start'});return false" style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600">Registrar contato ↓</a></div>
     <div class="scr" id="l-scr"></div>
@@ -172,6 +183,12 @@
   <div class="rod"><button class="btn pri" onclick="criarLead()">Criar lead</button></div>
 </div></div>
 
+<div class="fundo" id="m-trein"><div class="modal" style="max-width:460px">
+  <div class="mhead"><h2>Treinadores da AxiFit</h2><button class="x" onclick="$('m-trein').classList.remove('on')" aria-label="Fechar">×</button></div>
+  <p class="info" style="margin-top:0">Lista usada no encarteiramento do aluno. Depois ela vai para o Hub completo da AxiFit.</p>
+  <div id="tr-lista"></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><input id="tr-nome" placeholder="Nome do treinador" style="flex:1" onkeydown="if(event.key==='Enter')addTreinador()"><button class="btn pri" onclick="addTreinador()">Cadastrar</button></div>
+</div></div>
 <div class="fundo" id="m-dup"><div class="modal" style="max-width:820px">
   <div class="mhead"><h2>Duplicados para conferir no SCA</h2><button class="x" onclick="$('m-dup').classList.remove('on')" aria-label="Fechar">×</button></div>
   <p class="info" style="margin-top:0">Cadastros da planilha do SCA que não entraram no Hub porque já existia alguém igual. Confira cada um no SCA: qual cadastro fica, se a pessoa já foi convertida e qual foi o erro de lançamento. Depois de resolver no SCA, clique em <b>Dar baixa</b> e o item sai da lista.</p>
@@ -506,6 +523,73 @@ function renderScripts(l,trEsc,passoEsc){
   $('l-scr').innerHTML=h;
 }
 function copiarScr(i){navigator.clipboard.writeText(scrAtuais[i].t).then(()=>toast('Mensagem copiada'),()=>toast('Não foi possível copiar'))}
+/* ---------- bloco do cliente: classificação, qualificação, anotações, checklist ---------- */
+const CHECK=[['visitou','Visitou a academia'],['consultoria','Fez consultoria'],['experiencia','Fez experiência'],['avaliacao','Fez avaliação'],['encarteirado','Encarteirado com treinador']];
+const R_OCULTAS=['hub','plano','plano_fim','fonte','plano_valor','plano_parcelas','academia_nome','cidade','bot'];
+function hubDe(l){const r=(l&&l.respostas)||{};return (r.hub&&typeof r.hub==='object')?r.hub:{}}
+function treinadores(){const c=(AX_CAMP&&AX_CAMP.ciclo)||{};return Array.isArray(c.treinadores)?c.treinadores:[]}
+function quem(x){return x&&x.por?esc(primeiroNome(x.por))+' · '+dataHoraBR(x.em):''}
+function renderHist(l){
+  const t=tentativasDe(l),evs=[],fo=funilObj(funilDe(l)),hb=hubDe(l);
+  (Array.isArray(hb.notas)?hb.notas:[]).forEach(n=>evs.push({em:n.em,h:'<b>Anotação</b>',q:esc(n.por||''),o:n.txt}));
+  if(hb.qual&&hb.qual.em)evs.push({sis:1,em:hb.qual.em,h:'Qualificação atualizada',q:esc(hb.qual.por||'')});
+  if(hb.perfil)evs.push({sis:1,em:hb.perfil.em,h:'Classificado como perfil '+esc(hb.perfil.v)+'%',q:esc(hb.perfil.por||'')});
+  Object.entries(hb.check||{}).forEach(([k,v])=>evs.push({sis:1,em:v.em,h:'✓ '+esc((CHECK.find(x=>x[0]===k)||[,k])[1])+(v.treinador?': '+esc(v.treinador):''),q:esc(v.por||'')}));
+  t.forEach((x,k)=>evs.push({em:x.em,h:'<b>Contato '+(k+1)+'</b> · '+esc(CANAL[x.canal]||'')+(x.resultado?' · '+esc(RES[x.resultado]||''):'')+(x.etapa?' → '+esc((fo.etapas.find(e=>e.id===x.etapa)||{}).n||''):''),q:esc(x.por||''),o:x.obs}));
+  (Array.isArray(l.historico)?l.historico:[]).forEach(x=>{if(!x||!x.data)return;evs.push({sis:1,em:x.data,h:x.importado||x.funil?'Entrou por importação de lista'+(x.funil&&x.funil!=='leads'?' ('+esc((funilObj(x.funil)||{}).nome||x.funil)+')':''):'Entrou no Hub'+(x.origem?' · '+esc(ORIGEM[x.origem]||x.origem):''),q:esc(x.por||'cadastro pelo link')})});
+  if(!evs.some(x=>x.sis))evs.push({sis:1,em:l.created_at,h:'Chegou'+(l.origem?' · '+esc(ORIGEM[l.origem]||l.origem):''),q:''});
+  if(l.venda_data)evs.push({sis:1,em:String(l.venda_data).slice(0,10)+'T12:00:00',h:'<b>Venda registrada</b> · '+esc({novo:'Anual novo',renovacao:'Anual renovação',upgrade:'Upgrade',outro:'Mensal ou outro plano'}[l.venda_tipo]||''),q:esc([l.venda_consultor?'fechou: '+l.venda_consultor:'',l.venda_lancado_por?'lançou: '+l.venda_lancado_por:''].filter(Boolean).join(' · '))});
+  if(l.agendamento_em&&etapaDe(l)==='agendado')evs.push({sis:1,em:l.agendamento_em,h:esc(AGENDA[l.agendamento_tipo]||'Visita agendada')+' para '+dataHoraBR(l.agendamento_em),q:''});
+  evs.sort((a,b)=>String(b.em).localeCompare(String(a.em)));
+  $('l-hist').innerHTML=(t.length?'':'<p class="info">Nenhuma tentativa registrada ainda. Use o bloco 2 para registrar o primeiro contato.</p>')+evs.map(x=>'<div class="ev'+(x.sis?' sis':'')+'"><div class="q">'+(x.em?dataHoraBR(x.em):'')+(x.q?' · '+x.q:'')+'</div><div>'+x.h+'</div>'+(x.o?'<div class="info">'+esc(x.o)+'</div>':'')+'</div>').join('');
+}
+function renderCliente(l){
+  const r=l.respostas||{},h=hubDe(l),ex=(AX_CAMP.campos_extra||[]);
+  let o='';
+  const rs=Object.keys(r).filter(k=>!R_OCULTAS.includes(k)&&r[k]!==''&&r[k]!=null&&typeof r[k]!=='object');
+  if(rs.length)o+='<div class="cb2"><h4>Respostas do cadastro</h4>'+rs.map(k=>{const f=ex.find(x=>x.k===k);return '<div style="font-size:13.5px;margin:3px 0"><span class="info">'+esc(f?f.label:k)+':</span> '+esc(r[k])+'</div>'}).join('')+'</div>';
+  if(r.bot)o+='<div class="cb2"><h4>Pré-qualificação automática</h4><div style="white-space:pre-wrap;font-size:13.5px">'+esc(typeof r.bot==='string'?r.bot:JSON.stringify(r.bot,null,1))+'</div></div>';
+  const pv=(h.perfil||{}).v||'';
+  o+='<div class="cb2"><h4>Classificação'+(h.perfil?'<span class="info">'+quem(h.perfil)+'</span>':'')+'</h4><div class="pf"><button class="'+(pv==='5'?'on p5':'')+'" onclick="setPerfil(\'5\')">Perfil 5%</button><button class="'+(pv==='95'?'on p95':'')+'" onclick="setPerfil(\'95\')">Perfil 95%</button><button class="'+(!pv?'on':'')+'" onclick="setPerfil(\'\')">Ainda não qualificado</button></div><div class="info" style="margin-top:5px">5%: decidido, pode ir direto para a matrícula. 95%: precisa de confiança, vale a visita ou a experiência.</div></div>';
+  const q=h.qual||{},ns=Array.isArray(h.notas)?h.notas:[];
+  o+='<div class="cb2"><h4>Qualificação'+(q.por?'<span class="info">'+quem(q)+'</span>':'')+'</h4><textarea id="cl-qual" placeholder="Objetivo, dores, rotina, histórico de treino, o que motiva. Ex.: quer emagrecer para o casamento em março; dor no joelho; trabalha até 18h.">'+esc(q.txt||'')+'</textarea><button class="btn sm" style="margin-top:6px" onclick="salvarQual()">Salvar qualificação</button>'+
+    '<h4 style="margin-top:12px">Anotações da equipe<span class="info">'+ns.length+'</span></h4>'+ns.slice().reverse().map(n=>'<div class="nota"><div class="q">'+quem(n)+'</div>'+esc(n.txt)+'</div>').join('')+
+    '<div style="display:flex;gap:6px;margin-top:6px"><input id="cl-nota" placeholder="Acrescentar uma anotação" style="flex:1;min-width:0" onkeydown="if(event.key===\'Enter\')addNota()"><button class="btn sm" onclick="addNota()">Acrescentar</button></div></div>';
+  const ck=h.check||{},tr=treinadores();
+  o+='<div class="cb2 chk"><h4>Checklist da jornada'+(ehGestor()?'<a class="info" href="#" onclick="abrirTrein();return false" style="text-decoration:underline">cadastrar treinadores</a>':'')+'</h4>'+CHECK.map(([k,n])=>{const v=ck[k];
+    return '<label><input type="checkbox" '+(v?'checked':'')+' onchange="setCheck(\''+k+'\',this.checked)"><span>'+n+(k==='encarteirado'&&v&&v.treinador?': <b>'+esc(v.treinador)+'</b>':'')+(v?'<span class="q">'+quem(v)+'</span>':'')+'</span></label>'+
+      (k==='encarteirado'&&!v?'<select class="mini" id="cl-trein" style="margin:2px 0 4px 26px"><option value="">'+(tr.length?'Escolha o treinador e marque acima':'Nenhum treinador cadastrado')+'</option>'+tr.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select>':'')}).join('')+'</div>';
+  if(l.venda_anual||l.venda_tipo||l.origem==='base_sca'||r.plano||r.plano_fim){
+    const VT={novo:'Anual novo',renovacao:'Anual renovação',upgrade:'Upgrade',outro:'Mensal ou outro plano',ja_anual:'Já tinha anual'};
+    const it=[['Matrícula',l.matricula],['Plano',r.plano],['Vencimento',r.plano_fim?dataBR(r.plano_fim):''],['Venda no lançamento',l.venda_tipo?VT[l.venda_tipo]||l.venda_tipo:''],['Lote',l.venda_lote?({lote1:'Lote 1',lote2:'Lote 2',inauguracao:'Inauguração'}[l.venda_lote]||l.venda_lote):''],['Data da venda',l.venda_data?dataBR(l.venda_data):''],['Quem fechou',l.venda_consultor]].filter(x=>x[1]);
+    if(it.length)o+='<div class="cb2"><h4>Cliente</h4><div class="dados" style="margin:0;background:#F7F8FA;border:0">'+it.map(x=>'<div><span>'+x[0]+'</span>'+esc(x[1])+'</div>').join('')+'</div></div>';
+  }
+  $('l-cli').innerHTML=o;
+}
+async function salvarHub(muda,msg){
+  const l=atual;if(!l)return;
+  try{
+    const d=await axApi(AXI.P+'leads?id=eq.'+l.id+'&select=respostas');const r=Object.assign({},(d&&d[0]&&d[0].respostas)||{});
+    const h=Object.assign({},(r.hub&&typeof r.hub==='object')?r.hub:{});muda(h);r.hub=h;
+    await axPatchLead(l.id,{respostas:r});l.respostas=r;const t=todos.find(x=>x.id===l.id);if(t)t.respostas=r;
+    renderCliente(l);renderHist(l);if(msg)toast(msg);
+  }catch(e){toast('Não foi possível salvar: '+String(e.message||e).slice(0,100))}
+}
+function marca(){return {por:AX_USER.nome,em:new Date().toISOString()}}
+function setPerfil(v){salvarHub(h=>{if(v)h.perfil=Object.assign({v},marca());else delete h.perfil},'Classificação salva')}
+function salvarQual(){const t=$('cl-qual').value.trim();salvarHub(h=>{h.qual=Object.assign({txt:t},marca())},'Qualificação salva')}
+function addNota(){const t=$('cl-nota').value.trim();if(!t)return;salvarHub(h=>{h.notas=(Array.isArray(h.notas)?h.notas:[]).concat([Object.assign({txt:t},marca())])},'Anotação acrescentada')}
+function setCheck(k,v){
+  let tr='';if(v&&k==='encarteirado'){tr=($('cl-trein')||{}).value||'';if(!tr){toast('Escolha o treinador antes de marcar');renderCliente(atual);return}}
+  salvarHub(h=>{const c=Object.assign({},h.check||{});if(v)c[k]=Object.assign(tr?{treinador:tr}:{},marca());else delete c[k];h.check=c})}
+function abrirTrein(){renderTrein();$('m-trein').classList.add('on');setTimeout(()=>$('tr-nome').focus(),50)}
+function renderTrein(){const t=treinadores();$('tr-lista').innerHTML=t.length?t.map((n,i)=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1">'+esc(n)+'</span><button class="btn sm" onclick="remTreinador('+i+')">Remover</button></div>').join(''):'<p class="info">Nenhum treinador cadastrado ainda.</p>'}
+async function addTreinador(){const n=$('tr-nome').value.trim().replace(/\s+/g,' ');if(n.length<2)return;
+  try{await axSalvarCiclo(c=>{const t=Array.isArray(c.treinadores)?c.treinadores.slice():[];if(!t.some(x=>norm(x)===norm(n)))t.push(n);t.sort((a,b)=>a.localeCompare(b,'pt'));c.treinadores=t;return c});$('tr-nome').value='';renderTrein();if(atual)renderCliente(atual)}
+  catch(e){toast('Não foi possível salvar: '+String(e.message||e).slice(0,100))}}
+async function remTreinador(i){const n=treinadores()[i];if(!n||!confirm('Remover '+n+' da lista? Os alunos já encarteirados continuam com o nome registrado.'))return;
+  try{await axSalvarCiclo(c=>{c.treinadores=(Array.isArray(c.treinadores)?c.treinadores:[]).filter(x=>x!==n);return c});renderTrein();if(atual)renderCliente(atual)}
+  catch(e){toast('Não foi possível salvar: '+String(e.message||e).slice(0,100))}}
 function abrirLead(id,alvo){
   const l=leads.find(x=>x.id===id);if(!l)return;atual=l;etapaAlvo=alvo||null;
   $('l-tit').textContent=l.nome;$('l-erro').textContent='';document.querySelectorAll('#m-lead .campo').forEach(c=>c.classList.remove('inv'));
@@ -525,16 +609,9 @@ function abrirLead(id,alvo){
   $('l-agt').value=l.agendamento_tipo||(fo.lista?'matricula':'visita');$('l-agd').value=l.agendamento_em?localDT(l.agendamento_em):'';
   if(alvo){const c=document.querySelector('input[name=canal][value=nenhum]');c.checked=true}
   $('l-wa').href=wpp(l.whatsapp_norm)||'#';$('l-wa').hidden=!l.whatsapp_norm;
-  const t=tentativasDe(l),evs=[];
-  t.forEach((x,k)=>evs.push({em:x.em,h:'<b>Contato '+(k+1)+'</b> · '+esc(CANAL[x.canal]||'')+(x.resultado?' · '+esc(RES[x.resultado]||''):'')+(x.etapa?' → '+esc((fo.etapas.find(e=>e.id===x.etapa)||{}).n||''):''),q:esc(x.por||''),o:x.obs}));
-  (Array.isArray(l.historico)?l.historico:[]).forEach(x=>{if(!x||!x.data)return;evs.push({sis:1,em:x.data,h:x.importado||x.funil?'Entrou por importação de lista'+(x.funil&&x.funil!=='leads'?' ('+esc((funilObj(x.funil)||{}).nome||x.funil)+')':''):'Entrou no Hub'+(x.origem?' · '+esc(ORIGEM[x.origem]||x.origem):''),q:esc(x.por||'cadastro pelo link')})});
-  if(!evs.some(x=>x.sis))evs.push({sis:1,em:l.created_at,h:'Chegou'+(l.origem?' · '+esc(ORIGEM[l.origem]||l.origem):''),q:''});
-  if(l.venda_data)evs.push({sis:1,em:String(l.venda_data).slice(0,10)+'T12:00:00',h:'<b>Venda registrada</b> · '+esc({novo:'Anual novo',renovacao:'Anual renovação',upgrade:'Upgrade',outro:'Mensal ou outro plano'}[l.venda_tipo]||''),q:esc([l.venda_consultor?'fechou: '+l.venda_consultor:'',l.venda_lancado_por?'lançou: '+l.venda_lancado_por:''].filter(Boolean).join(' · '))});
-  if(l.agendamento_em&&etapaDe(l)==='agendado')evs.push({sis:1,em:l.agendamento_em,h:esc(AGENDA[l.agendamento_tipo]||'Visita agendada')+' para '+dataHoraBR(l.agendamento_em),q:''});
-  evs.sort((a,b)=>String(b.em).localeCompare(String(a.em)));
-  $('l-hist').innerHTML=(t.length?'':'<p class="info">Nenhuma tentativa registrada ainda. Use o bloco 2 para registrar o primeiro contato.</p>')+evs.map(x=>'<div class="ev'+(x.sis?' sis':'')+'"><div class="q">'+(x.em?dataHoraBR(x.em):'')+(x.q?' · '+x.q:'')+'</div><div>'+x.h+'</div>'+(x.o?'<div class="info">'+esc(x.o)+'</div>':'')+'</div>').join('');
+  renderHist(l);renderCliente(l);const t=tentativasDe(l);
   {const e=etapaDe(l),sg=situacaoDoLead(l,e,t);
-   $('l-pills').innerHTML='<span class="pill">'+esc(fo.nome||'Leads novos')+'</span><span class="pill r">Etapa: '+esc((fo.etapas.find(x=>x.id===e)||{}).n||e)+'</span>'+(sg.passo&&!etapaFim(e)?'<span class="pill">Contato '+sg.passo+' de 10</span>':'')+'<span class="pill">👤 '+esc(l.consultora_id||'sem consultor')+'</span><span class="pill">'+esc(ORIGEM[l.origem]||l.origem||'Cadastro')+'</span>'+(l.indicado_por_codigo?'<span class="pill">Indicado por '+esc(primeiroNome(l.indicado_por_nome||l.indicado_por_codigo))+'</span>':'');}
+   $('l-pills').innerHTML='<span class="pill">'+esc(fo.nome||'Leads novos')+'</span><span class="pill r">Etapa: '+esc((fo.etapas.find(x=>x.id===e)||{}).n||e)+'</span>'+(hubDe(l).perfil?'<span class="pill">Perfil '+esc(hubDe(l).perfil.v)+'%</span>':'')+(sg.passo&&!etapaFim(e)?'<span class="pill">Contato '+sg.passo+' de 10</span>':'')+'<span class="pill">👤 '+esc(l.consultora_id||'sem consultor')+'</span><span class="pill">'+esc(ORIGEM[l.origem]||l.origem||'Cadastro')+'</span>'+(l.indicado_por_codigo?'<span class="pill">Indicado por '+esc(primeiroNome(l.indicado_por_nome||l.indicado_por_codigo))+'</span>':'');}
   mudou();$('m-lead').classList.add('on');document.querySelectorAll('#m-lead .lc').forEach(c=>c.scrollTop=0);
 }
 function fechar(){$('m-lead').classList.remove('on');atual=null}
