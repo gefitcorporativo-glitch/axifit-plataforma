@@ -151,6 +151,15 @@ const etapaFim=e=>['fechado','perdido','ganho'].includes(e);
 function etapaNome(l){const fo=funilObj(funilDe(l));return ((fo.etapas.find(e=>e.id===etapaDe(l))||{}).n)||''}
 const noKanban=l=>funilDe(l)==='leads';
 /* contatos de antes do início do acompanhamento: leads parados, sem tentativa, sem venda e sem indicação */
+/* grava o ciclo da campanha lendo a versão mais nova do banco antes, para não perder o que outra tela salvou */
+async function axSalvarCiclo(muda){
+  const d=await axApi(AXI.P+'lead_campanhas?id=eq.'+AX_CAMP.id+'&select=ciclo');
+  const atual=(d&&d[0]&&d[0].ciclo&&typeof d[0].ciclo==='object')?d[0].ciclo:{};
+  const novo=muda(Object.assign({},atual))||atual;
+  await axApi(AXI.P+'lead_campanhas?id=eq.'+AX_CAMP.id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({ciclo:novo})});
+  AX_CAMP.ciclo=novo;return novo;
+}
+function axDuplicados(){const c=(AX_CAMP&&AX_CAMP.ciclo)||{};return Array.isArray(c.duplicados_sca)?c.duplicados_sca:[]}
 function acompInicio(){return (AX_CAMP&&((AX_CAMP.ciclo&&AX_CAMP.ciclo.acomp_inicio)||(AX_CAMP.regras&&AX_CAMP.regras.acomp_inicio)))||null}
 function antigo(l){const ini=acompInicio();if(!ini)return false;return funilDe(l)==='leads'&&String(l.created_at||'')<ini&&!l.indicado_por_codigo&&!tentativasDe(l).length&&!l.venda_anual&&l.venda_tipo!=='outro'}
 const tentativasDe=l=>Array.isArray(l.tentativas)?l.tentativas:[];

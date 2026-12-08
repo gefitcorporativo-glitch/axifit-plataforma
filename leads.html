@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Central de Leads · AxiFit</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="axi-comum.js?v=20261128f"></script>
-<script src="scripts-lancamento.js?v=20261128f"></script>
+<script src="axi-comum.js?v=20261208a"></script>
+<script src="scripts-lancamento.js?v=20261208a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 .conf{border:1.5px solid #E10600;background:#FFF5F4;border-radius:12px;padding:12px 14px;margin-bottom:12px}.conf .cb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
@@ -62,6 +62,7 @@
     <button class="btn pri" id="b-novo" onclick="abrirNovo()">Novo lead</button>
     <button class="btn so-g" id="b-imp" onclick="abrirImp()" hidden>Importar lista do SCA</button>
     <button class="btn so-g" id="b-funil" onclick="novoFunil()" hidden>Novo funil</button>
+    <button class="btn" id="b-dup" onclick="abrirDup()" hidden style="border-color:#E5484D;color:#B42318">Duplicados para conferir no SCA <span class="badge" id="b-dup-n" style="background:#E5484D;color:#fff;border-radius:999px;padding:0 7px;margin-left:4px">0</span></button>
     <input class="busca" id="busca" placeholder="Buscar nome ou WhatsApp" oninput="render()">
     <select class="busca" id="f-cons" style="min-width:170px" onchange="render()"></select>
     <label class="info" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="f-perd" onchange="render()"> Mostrar perdidos</label>
@@ -136,6 +137,13 @@
   <div class="rod"><button class="btn pri" onclick="criarLead()">Criar lead</button></div>
 </div></div>
 
+<div class="fundo" id="m-dup"><div class="modal" style="max-width:820px">
+  <div class="mhead"><h2>Duplicados para conferir no SCA</h2><button class="x" onclick="$('m-dup').classList.remove('on')" aria-label="Fechar">×</button></div>
+  <p class="info" style="margin-top:0">Cadastros da planilha do SCA que não entraram no Hub porque já existia alguém igual. Confira cada um no SCA: qual cadastro fica, se a pessoa já foi convertida e qual foi o erro de lançamento. Depois de resolver no SCA, clique em <b>Dar baixa</b> e o item sai da lista.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><input class="busca" id="dup-busca" placeholder="Buscar nome, telefone ou matrícula" oninput="renderDup()" style="flex:1;min-width:200px"><button class="btn sm" onclick="copiarDupLista()">Copiar a lista</button></div>
+  <div id="dup-lista"></div>
+  <div class="rod"><span style="flex:1"></span><button class="btn" onclick="$('m-dup').classList.remove('on')">Fechar</button></div>
+</div></div>
 <div class="fundo" id="m-imp"><div class="modal" style="max-width:760px">
   <div class="mhead"><h2>Importar lista para um funil</h2><button class="x" onclick="$('m-imp').classList.remove('on')" aria-label="Fechar">×</button></div>
   <div class="lin">
@@ -175,7 +183,8 @@ const RES_ETAPA={sem_resposta:null,respondeu:'atendimento',agendou:'agendado',co
 })();
 let todos=[];
 function filtrarFunil(){const ver=$('f-ant')&&$('f-ant').checked;leads=todos.filter(l=>funilDe(l)===FUN&&(ver||!antigo(l)))}
-async function carregar(){try{todos=await axLeads();filtrarFunil()}catch(e){toast('Erro ao carregar: '+String(e.message).slice(0,80));return}render()}
+function atualizaDupBtn(){const n=axDuplicados().length;$('b-dup').hidden=!n;$('b-dup-n').textContent=n}
+async function carregar(){atualizaDupBtn();try{todos=await axLeads();filtrarFunil()}catch(e){toast('Erro ao carregar: '+String(e.message).slice(0,80));return}render()}
 function filtrados(){
   const q=norm($('busca').value),qd=q.replace(/\D/g,''),c=$('f-cons').value;
   return leads.filter(l=>{
@@ -251,8 +260,7 @@ async function zerarTarefas(){
   const agora=new Date().toISOString();
   const n=todos.filter(l=>funilDe(l)==='leads'&&String(l.created_at||'')<agora&&!l.indicado_por_codigo&&!tentativasDe(l).length&&!l.venda_anual&&l.venda_tipo!=='outro').length;
   if(!confirm('Começar o acompanhamento do zero a partir de agora?\n\n'+n+' contato(s) antigo(s), sem nenhuma tentativa registrada, saem da Central e das Missões. Nada é apagado: dá para ver de novo marcando "Mostrar contatos antigos".\n\nFicam: indicados pelo link, quem já tem tentativa registrada, vendas e os funis de listas.'))return;
-  const ciclo=Object.assign({},AX_CAMP.ciclo||{},{acomp_inicio:agora,acomp_por:AX_USER.nome});
-  try{await axApi(AXI.P+'lead_campanhas?id=eq.'+AX_CAMP.id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({ciclo})});AX_CAMP.ciclo=ciclo;filtrarFunil();render();toast('Pronto: o acompanhamento começa agora.')}
+  try{await axSalvarCiclo(c=>Object.assign(c,{acomp_inicio:agora,acomp_por:AX_USER.nome}));filtrarFunil();render();toast('Pronto: o acompanhamento começa agora.')}
   catch(e){toast('Não foi possível salvar: '+String(e.message||e).slice(0,120))}
 }
 async function salvarFunis(lista){await axApi(AXI.P+'lead_campanhas?id=eq.'+AX_CAMP.id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({funis:lista})});AX_CAMP.funis=lista}
@@ -319,6 +327,8 @@ function linhasImp(){
       if(mu){const a=todos.find(l=>String(l.matricula||'').toUpperCase()===mu||String(l.codigo||'').toUpperCase()===mu);if(a){ach=ach||a;mot.push('mesma matrícula ou código')}}
       {const a=todos.find(l=>norm(l.nome||'')===nn);if(a){ach=ach||a;mot.push('mesmo nome')}}
       let dup=null;
+      const mesmo=ach&&ach.origem==='sca_lead'&&norm(ach.nome||'')===nn&&(!mu||String(ach.matricula||'').toUpperCase()===mu)&&(!tel||ach.whatsapp_norm==='55'+tel);
+      if(mesmo){out.push({nome,ja:true});continue}
       if(ach)dup={motivo:mot.join(', '),onde:ach};
       else{const pl=(tel&&vT.get(tel))||(mu&&vM.get(mu))||vN.get(nn);if(pl)dup={motivo:'aparece mais de uma vez na planilha',onde:null}}
       if(tel)vT.set(tel,nome);if(mu)vM.set(mu,nome);vN.set(nn,nome);
@@ -352,20 +362,45 @@ let dupAtual=[];
 function prevImpLeads(){
   $('i-dup-c').hidden=true;
   if(!imp.rows.length){$('i-prev').textContent='Escolha a planilha.';$('i-ok').disabled=true;$('i-dist-c').hidden=true;return}
-  const ls=linhasImp(),ok=ls.filter(x=>!x.dup),dp=ls.filter(x=>x.dup),semTel=ok.filter(x=>!x.tel).length,sem=ok.filter(x=>!x.cons).length;
+  const ls0=linhasImp(),jaImp=ls0.filter(x=>x.ja).length,ls=ls0.filter(x=>!x.ja),ok=ls.filter(x=>!x.dup),dp=ls.filter(x=>x.dup),semTel=ok.filter(x=>!x.tel).length,sem=ok.filter(x=>!x.cons).length;
   dupAtual=dp;
-  $('i-prev').textContent=ok.length+' lead(s) novo(s) para importar'+(semTel?' ('+semTel+' sem telefone)':'')+'. '+dp.length+' duplicado(s) ficam de fora. '+sem+' sem consultor.';
+  $('i-prev').textContent=ok.length+' lead(s) novo(s) para importar'+(semTel?' ('+semTel+' sem telefone)':'')+'. '+dp.length+' duplicado(s) ficam de fora. '+sem+' sem consultor.'+(jaImp?' '+jaImp+' já tinham sido importados antes desta mesma lista e foram ignorados.':'');
   if(dp.length){$('i-dup').innerHTML=dp.map(x=>'<div style="padding:4px 0;border-top:1px solid #F5C2BE"><b>'+esc(x.nome)+'</b>'+(x.tel?' · '+esc(tFmt(x.tel)):'')+(x.mat?' · '+esc(x.mat):'')+'<br><span class="info">'+esc(x.dup.motivo)+(x.dup.onde?' · no Hub como <b>'+esc(x.dup.onde.nome)+'</b> ('+esc(ondeDup(x.dup.onde))+')':'')+'</span></div>').join('');$('i-dup-c').hidden=false}
   const cons=axEquipe().filter(n=>((AX_CAMP.acessos||[]).find(a=>a.nome===n)||{}).papel==='consultor');
   const per=cons.length?Math.floor(sem/cons.length):0;let resto=sem-per*cons.length;
   $('i-dist').innerHTML=cons.map(n=>{const v=per+(resto-->0?1:0);return '<span>'+esc(n)+'</span><input type="number" min="0" data-n="'+esc(n)+'" value="'+v+'">'}).join('')+'<span class="info">Ficam sem consultor</span><span class="info" id="i-sobra"></span>';
   $('i-dist').querySelectorAll('input').forEach(i=>i.oninput=sobra);sobra();
-  $('i-dist-c').hidden=!sem;$('i-ok').disabled=!ok.length;
+  $('i-dist-c').hidden=!sem;$('i-ok').disabled=!ok.length&&!dp.length;$('i-ok').textContent=ok.length?(dp.length?'Importar e mandar duplicados para conferência':'Importar'):'Mandar duplicados para conferência';
   function sobra(){const t=[...$('i-dist').querySelectorAll('input')].reduce((a,i)=>a+(parseInt(i.value,10)||0),0);$('i-sobra').textContent=Math.max(0,sem-t)+(t>sem?' (passou de '+sem+')':'')}
 }
+function abrirDup(){renderDup();$('m-dup').classList.add('on')}
+function renderDup(){
+  const q=norm($('dup-busca').value||''),ls=axDuplicados().filter(x=>!q||norm(x.nome+' '+x.tel+' '+x.mat+' '+x.hub_nome).includes(q));
+  $('dup-lista').innerHTML=ls.length?ls.map(x=>'<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">'+
+    '<div style="flex:1;min-width:200px"><div class="info" style="font-weight:600">Na planilha do SCA</div><b>'+esc(x.nome)+'</b><div class="info">'+esc([x.tel?tFmt(x.tel):'',x.mat?'matrícula '+x.mat:''].filter(Boolean).join(' · ')||'sem telefone e matrícula')+'</div></div>'+
+    '<div style="flex:1;min-width:200px"><div class="info" style="font-weight:600">Já existe no Hub</div>'+(x.hub_nome?'<b>'+esc(x.hub_nome)+'</b>'+(x.convertido?' <span class="tag" style="background:#E7F6EC;color:#15803D">Convertido</span>':' <span class="tag">Não convertido</span>')+'<div class="info">'+esc([x.hub_tel,x.hub_mat?'matrícula/código '+x.hub_mat:'',x.onde].filter(Boolean).join(' · '))+'</div>':'<span class="info">Repetido dentro da planilha</span>')+'</div>'+
+    '<div style="flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag" style="background:#FFF5F4;color:#B42318">'+esc(x.motivo)+'</span><span class="info" style="flex:1">'+esc(x.arquivo)+' · '+esc(x.por)+' · '+dataBR(x.em)+'</span><button class="btn sm pri" onclick="darBaixaDup(\''+x.id+'\')">Dar baixa (conferido no SCA)</button></div></div>').join(''):'<p class="info">'+(axDuplicados().length?'Nada encontrado nessa busca.':'Nenhum duplicado pendente. Tudo conferido.')+'</p>';
+}
+async function darBaixaDup(id){
+  const x=axDuplicados().find(d=>d.id===id);if(!x||!confirm('Dar baixa em '+x.nome+'? Use depois de conferir e resolver no SCA. O item sai da lista.'))return;
+  try{await axSalvarCiclo(c=>{c.duplicados_sca=(Array.isArray(c.duplicados_sca)?c.duplicados_sca:[]).filter(d=>d.id!==id);return c});renderDup();atualizaDupBtn();toast('Baixa feita')}
+  catch(e){toast('Não foi possível dar baixa: '+String(e.message||e).slice(0,100))}
+}
+function copiarDupLista(){const t=axDuplicados().map(x=>x.nome+(x.tel?' | '+tFmt(x.tel):'')+(x.mat?' | mat. '+x.mat:'')+' | '+x.motivo+(x.hub_nome?' | no Hub: '+x.hub_nome+(x.convertido?' (convertido)':''):'')).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Lista copiada'),()=>toast('Não foi possível copiar'))}
 function copiarDup(){const t=dupAtual.map(x=>x.nome+(x.tel?' | '+tFmt(x.tel):'')+(x.mat?' | '+x.mat:'')+' | '+x.dup.motivo+(x.dup.onde?' | no Hub: '+x.dup.onde.nome:'')).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Lista copiada'),()=>toast('Não foi possível copiar'))}
 async function importar(){
-  const ld=ehLeadsImp(),ls=ld?linhasImp().filter(x=>!x.dup):linhasImp(),fid=$('i-funil').value,b=$('i-ok');if(!ls.length)return;
+  const ld=ehLeadsImp(),todasL=linhasImp().filter(x=>!x.ja),ls=ld?todasL.filter(x=>!x.dup):todasL,dps=ld?todasL.filter(x=>x.dup):[],fid=$('i-funil').value,b=$('i-ok');if(!ls.length&&!dps.length)return;
+  let nDup=0;
+  if(dps.length){
+    const arq=(($('i-arq').files[0]||{}).name)||'planilha',ag=new Date().toISOString();
+    try{await axSalvarCiclo(c=>{const ex=Array.isArray(c.duplicados_sca)?c.duplicados_sca.slice():[];
+      const k=x=>norm(x.nome)+'|'+(x.tel||'')+'|'+(x.mat||'');const ja=new Set(ex.map(k));
+      dps.forEach(x=>{const o=x.dup.onde,it={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:x.nome,tel:x.tel||'',mat:x.mat||'',motivo:x.dup.motivo,hub_id:o?o.id:null,hub_nome:o?o.nome:'',hub_tel:o&&o.whatsapp_norm?tFmt(String(o.whatsapp_norm).slice(2)):'',hub_mat:o?(o.matricula||o.codigo||''):'',onde:o?ondeDup(o):'',convertido:!!(o&&o.venda_anual),arquivo:arq,em:ag,por:AX_USER.nome};
+        if(!ja.has(k(it))){ex.push(it);ja.add(k(it));nDup++}});
+      c.duplicados_sca=ex;return c})}
+    catch(e){$('i-erro').textContent='Não consegui guardar a lista de duplicados: '+String(e.message||e).slice(0,120);return}
+  }
+  if(!ls.length){$('m-imp').classList.remove('on');atualizaDupBtn();toast(nDup?nDup+' duplicado(s) foram para a lista de conferência':'Esses duplicados já estavam na lista de conferência');abrirDup();return}
   const fila=[];$('i-dist').querySelectorAll('input').forEach(i=>{for(let k=0;k<(parseInt(i.value,10)||0);k++)fila.push(i.dataset.n)});
   b.disabled=true;b.textContent='Importando...';let ok=0,erro=0;const novos=[];
   try{
@@ -388,7 +423,7 @@ async function importar(){
       catch(e){for(const n of lote){try{await axApi(AXI.P+'leads',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(n)});ok++}catch(e2){erro++}}}
     }
     $('m-imp').classList.remove('on');FUN=fid;try{localStorage.setItem('axi_funil',fid)}catch(e){}
-    await carregar();toast(ok+(ld?' lead(s) importado(s)'+(dupAtual.length?', '+dupAtual.length+' duplicado(s) ficaram de fora':''):' aluno(s) no funil')+(erro?'. '+erro+' com erro (rode o SQL dos funis)':''));
+    await carregar();toast(ok+(ld?' lead(s) importado(s)'+(dps.length?'. '+nDup+' duplicado(s) foram para a conferência no SCA':''):' aluno(s) no funil')+(erro?'. '+erro+' com erro (rode o SQL dos funis)':''));
   }catch(e){$('i-erro').textContent='Erro: '+String(e.message).slice(0,140)}
   finally{b.disabled=false;b.textContent='Importar'}
 }

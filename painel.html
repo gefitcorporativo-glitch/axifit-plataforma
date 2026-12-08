@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Painel de Lançamento · AxiFit</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="axi-comum.js?v=20261128f"></script>
+<script src="axi-comum.js?v=20261208a"></script>
 <style>
 .roi{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:6px}
 .roi .card{padding:16px}
@@ -252,6 +252,9 @@ function renderTempo(vend,total,invTot){
   $('vd').innerHTML=ds.map((d,i)=>'<div class="d'+(d===hoje()?' h':'')+'"><b>'+(cont[i]||'')+'</b><i style="height:'+Math.round(cont[i]/mx*100)+'%"></i>'+d.slice(8)+'/'+d.slice(5,7)+'</div>').join('')+'<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#14171C" stroke-width="1.2" vector-effect="non-scaling-stroke" style="stroke-width:2.5px"/></svg>';
 }
 async function salvarCiclo(ciclo,extra){
+  /* lê o ciclo mais novo antes: a lista de duplicados e o início do acompanhamento são salvos pela Central de Leads */
+  const d=await axApi(AXI.P+'lead_campanhas?id=eq.'+AX_CAMP.id+'&select=ciclo'),f=(d&&d[0]&&d[0].ciclo)||{};
+  ciclo=Object.assign({},ciclo);['duplicados_sca','acomp_inicio','acomp_por'].forEach(k=>{if(k in f)ciclo[k]=f[k];else delete ciclo[k]});
   await axApi(AXI.P+'lead_campanhas?id=eq.'+AX_CAMP.id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({ciclo,...(extra||{})})});
   AX_CAMP.ciclo=ciclo;Object.assign(AX_CAMP,extra||{});render();
 }
