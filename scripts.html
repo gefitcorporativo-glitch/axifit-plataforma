@@ -6,24 +6,68 @@
 <meta name="robots" content="noindex">
 <title>Scripts do lançamento · AxiFit</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="axi-comum.js?v=20261208a"></script>
-<script src="scripts-lancamento.js?v=20261208a"></script>
+<script src="axi-comum.js?v=20261208b"></script>
+<script src="scripts-lancamento.js?v=20261208b"></script>
 <style>
 .ax-main{max-width:1100px}
-.cfg{display:flex;gap:12px;align-items:end;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
-.cfg .campo{margin:0;min-width:220px}
-.regras{background:#14171C;color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:18px;font-size:14px}
+.cfg{display:flex;gap:12px;align-items:end;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.cfg .campo{margin:0;min-width:200px;flex:1}
+.cfg .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.regras{background:#14171C;color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:14px;font-size:14px}
 .regras b{color:#FF6B63}
 .regras ul{margin:6px 0 0;padding-left:18px}.regras li{margin:3px 0}
-.grp{font:600 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--red);margin:22px 0 8px}
+.sit-t{font:600 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:4px 0 8px}
+.sits{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.sits button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer;color:#14171C}
+.sits button.on{background:var(--red);border-color:var(--red);color:#fff}
+.sits button .n{font-weight:500;opacity:.7;margin-left:4px}
+.desc{background:#FFF5F4;border:1px solid #FFD9D6;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:14.5px}
+.cad{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px;overflow-x:auto}
+.cad h4{margin:0 0 8px;font:600 15px 'Space Grotesk',sans-serif}
+.cad .tl{display:flex;gap:6px;min-width:760px}
+.cad .tl a{flex:1;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;background:#F7F8FA}
+.cad .tl a b{display:block;font:700 13px Inter;color:var(--red)}
+.cad .tl a span{display:block;font-size:12px;color:var(--mut);line-height:1.3}
+.cad .tl a:hover{border-color:var(--red)}
+.grp{font:600 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--red);margin:22px 0 8px;scroll-margin-top:90px}
+.grp small{text-transform:none;letter-spacing:0;color:var(--mut);font-weight:500;margin-left:6px}
 .sc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
 .sc h3{margin:0;font:600 17px 'Space Grotesk',sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sc .q{color:var(--mut);font-size:13.5px;margin:3px 0 10px}
 .sc .txt{white-space:pre-wrap;background:#F7F8FA;border-left:4px solid var(--red);border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.55}
-.sc .txt.au{border-left-color:#1D4ED8}.sc .txt.ro{border-left-color:#14171C}
+.sc .txt.au{border-left-color:#1D4ED8}.sc .txt.ro{border-left-color:#14171C}.sc .txt.li{border-left-color:#15803D}.sc .txt.vi{border-left-color:#B45309}
 .sc .ac{display:flex;gap:8px;margin-top:10px}
 .tg{font:700 11.5px Inter;border-radius:999px;padding:2px 9px;background:#F3F4F6;color:#5B616B;text-transform:uppercase;letter-spacing:.04em}
-.tg.au{background:#E8EEFC;color:#1D4ED8}
+.tg.au{background:#E8EEFC;color:#1D4ED8}.tg.li{background:#E7F6EC;color:#15803D}.tg.vi{background:#FEF3E2;color:#B45309}
+#imp{display:none}
+@media print{
+  @page{size:A4;margin:14mm 13mm}
+  @page fic{size:A4 landscape;margin:12mm}
+  #imp .pg.fic{page:fic}
+  body{background:#fff!important}
+  body>*:not(#imp){display:none!important}
+  #imp{display:block;font:11pt/1.45 Inter,Arial,sans-serif;color:#111}
+  #imp .pg{page-break-after:always}
+  #imp .pg:last-child{page-break-after:auto}
+  #imp h1{font:700 20pt 'Space Grotesk',sans-serif;margin:0 0 2mm}
+  #imp h2{font:700 15pt 'Space Grotesk',sans-serif;margin:0 0 2mm;color:#C8102E;border-bottom:2px solid #C8102E;padding-bottom:1.5mm}
+  #imp .sub{color:#555;margin:0 0 4mm;font-size:10pt}
+  #imp .reg{border:1.5px solid #111;border-radius:3mm;padding:3mm 4mm;margin:3mm 0 5mm;font-size:10pt}
+  #imp .reg ul{margin:1mm 0 0;padding-left:5mm}
+  #imp .ind{columns:2;margin:1mm 0}#imp .ind li{margin:.8mm 0;font-size:10.5pt}
+  #imp table{width:100%;border-collapse:collapse;font-size:10pt;margin:2mm 0 4mm}
+  #imp th,#imp td{border:1px solid #888;padding:1.6mm 2mm;text-align:left;vertical-align:top}
+  #imp th{background:#eee}
+  #imp .ficha td{height:9mm}
+  #imp .it{border:1px solid #bbb;border-radius:2.5mm;padding:2.5mm 3.5mm;margin:0 0 3mm;break-inside:avoid}
+  #imp .it .tt{font-weight:700;font-size:11pt}
+  #imp .it .tt .k{font:700 8pt Inter;border:1px solid #111;border-radius:2mm;padding:0 1.5mm;margin-left:1.5mm;text-transform:uppercase}
+  #imp .it .qq{color:#555;font-size:9pt;margin:.5mm 0 1.5mm}
+  #imp .it .tx{white-space:pre-wrap;font-size:10.5pt}
+  #imp .passo{font:700 10pt Inter;color:#C8102E;margin:4mm 0 1.5mm;break-after:avoid;page-break-after:avoid}
+  #imp .lin{border-bottom:1px solid #aaa;height:6mm}
+  #imp .rod{font-size:8pt;color:#777;margin-top:3mm}
+}
 </style>
 </head>
 <body>
@@ -37,30 +81,67 @@
     <div class="campo"><label for="c-nome">Nome do lead (opcional)</label><input id="c-nome" placeholder="Ex.: Mariana" oninput="render()"></div>
     <div class="campo"><label for="c-eu">Seu nome na mensagem</label><input id="c-eu" oninput="render()"></div>
     <div class="campo"><label for="c-ind">Quem indicou (para indicados)</label><input id="c-ind" placeholder="Ex.: Bruno" oninput="render()"></div>
-    <span class="info" id="c-lote"></span>
+    <div class="acoes"><button class="btn" onclick="imprimir(true)">Imprimir esta situação</button><button class="btn pri" onclick="imprimir(false)">Imprimir todos os scripts</button></div>
   </div>
+  <div class="sit-t">Qual é a situação do lead? <span class="info" id="c-lote" style="text-transform:none;letter-spacing:0;font-weight:500"></span></div>
+  <div class="sits" id="sits"></div>
   <div id="lista"></div>
 </main>
+<div id="imp"></div>
 <footer class="ax-rod">Metodologia GeFit</footer>
 <script>
+let TR='anuncio';
 (async function(){
   await axEntrar('scripts.html');
-  axTopo('Scripts do lançamento','Mensagens prontas da primeira conversa até a visita marcada','scripts.html');
+  axTopo('Scripts do lançamento','Escolha a situação do lead e use a mensagem do passo','scripts.html');
   $('c-eu').value=AX_USER.papel==='admin'?'':primeiroNome(AX_USER.nome);
+  const q=new URLSearchParams(location.search);
+  if(q.get('sit')&&TRILHAS.some(t=>t.id===q.get('sit')))TR=q.get('sit');
   render();
+  if(q.get('passo'))setTimeout(()=>{const e=document.getElementById('p'+q.get('passo'));if(e)e.scrollIntoView({block:'start'})},50);
+  if(q.get('imprimir'))setTimeout(()=>imprimir(false),400);
 })();
 function ctx(){return {nome:primeiroNome($('c-nome').value)||'',eu:$('c-eu').value.trim(),indicador:primeiroNome($('c-ind').value)||'',lote:AX_CAMP.lote_atual||'lote1'}}
+function escolher(id){TR=id;render();window.scrollTo({top:$('sits').offsetTop-90,behavior:'smooth'})}
+function tipoTag(s){const c={audio:'au',ligacao:'li',video:'vi'}[s.tipo]||'';return '<span class="tg '+c+'">'+esc(TIPO_NOME[s.tipo]||s.tipo)+'</span>'}
+function cartaoS(s,c){
+  const t=scriptTexto(s,c),cl={audio:' au',roteiro:' ro',aqui:' ro',ligacao:' li',video:' vi'}[s.tipo]||'';
+  return '<div class="sc"><h3>'+esc(s.titulo)+' '+tipoTag(s)+'</h3><div class="q">'+esc(s.quando)+'</div><div class="txt'+cl+'">'+esc(t)+'</div>'+(['roteiro','aqui','ligacao'].includes(s.tipo)?'':'<div class="ac"><button class="btn sm pri" onclick="copiarS(\''+s.id+'\')">Copiar</button></div>')+'</div>';
+}
 function render(){
   const c=ctx();$('c-lote').textContent='Textos ajustados para o '+(LOTE_FRASE[c.lote]||LOTE_FRASE.lote1).curto+'.';
-  let h='',g='';
-  SCRIPTS.forEach((s,i)=>{
-    if(s.grupo!==g){g=s.grupo;h+='<div class="grp">'+esc(g)+'</div>'}
-    const t=scriptTexto(s,c);
-    h+='<div class="sc"><h3>'+esc(s.titulo)+(s.tipo==='audio'?' <span class="tg au">Áudio</span>':s.tipo==='roteiro'?' <span class="tg">Roteiro</span>':'')+'</h3><div class="q">'+esc(s.quando)+'</div><div class="txt'+(s.tipo==='audio'?' au':s.tipo==='roteiro'?' ro':'')+'">'+esc(t)+'</div>'+(s.tipo==='roteiro'?'':'<div class="ac"><button class="btn sm pri" onclick="copiarS('+i+')">Copiar</button></div>')+'</div>';
-  });
+  $('sits').innerHTML=TRILHAS.map(t=>'<button class="'+(t.id===TR?'on':'')+'" onclick="escolher(\''+t.id+'\')">'+esc(t.n)+'</button>').join('');
+  const tr=TRILHAS.find(t=>t.id===TR);let h='<div class="desc">'+esc(tr.d)+'</div>';
+  if(tr.cad){
+    h+='<div class="cad"><h4>Cadência 10x15: 10 contatos em 15 dias. Em cada passo, ligue primeiro; se não atender, mande a mensagem.</h4><div class="tl">'+CAD.map(p=>'<a href="#p'+p.p+'"><b>'+p.p+'º · Dia '+p.d+'</b><span>'+esc(p.obj)+'</span></a>').join('')+'</div></div>';
+    CAD.forEach(p=>{const ls=scriptsDaTrilha(TR,p.p);if(!ls.length)return;
+      h+='<div class="grp" id="p'+p.p+'">Contato '+p.p+' de 10 · Dia '+p.d+' · '+esc(p.obj)+'<small>'+esc(p.canal)+'</small></div>'+ls.map(s=>cartaoS(s,c)).join('')});
+    h+='<div class="desc">Respondeu? Vá para <a href="#" onclick="escolher(\'conversa\');return false">Respondeu: levar para a ligação</a>. Marcou visita? Vá para <a href="#" onclick="escolher(\'agenda\');return false">Agendamento e confirmação</a>.</div>';
+  }else h+=scriptsDaTrilha(TR).map(s=>cartaoS(s,c)).join('');
   $('lista').innerHTML=h;
 }
-function copiarS(i){navigator.clipboard.writeText(scriptTexto(SCRIPTS[i],ctx())).then(()=>toast('Mensagem copiada'),()=>toast('Não foi possível copiar'))}
+function copiarS(id){const s=SCRIPTS.find(x=>x.id===id);navigator.clipboard.writeText(scriptTexto(s,ctx())).then(()=>toast('Mensagem copiada'),()=>toast('Não foi possível copiar'))}
+function itImp(s,c,linhas){return '<div class="it"><div class="tt">'+esc(s.titulo)+'<span class="k">'+esc(TIPO_NOME[s.tipo]||s.tipo)+'</span></div><div class="qq">'+esc(s.quando)+'</div><div class="tx">'+esc(scriptTexto(s,c))+'</div>'+(linhas?'<div class="lin"></div>':'')+'</div>'}
+function imprimir(so){
+  const c=ctx(),lt=(LOTE_FRASE[c.lote]||LOTE_FRASE.lote1).curto,hoje=new Date().toLocaleDateString('pt-BR');
+  const lista=so?TRILHAS.filter(t=>t.id===TR):TRILHAS;
+  let h='<div class="pg"><h1>Scripts do lançamento · AxiFit</h1><p class="sub">Versão para impressão · '+esc(lt)+' · impresso em '+hoje+(c.eu?' · '+esc(c.eu):'')+' · Metodologia GeFit</p>'+
+   '<div class="reg"><b>Regras do lançamento</b><ul><li>Nunca mande preço por mensagem, áudio ou print. Preço é na ligação ou na visita.</li><li>Nunca diga "incluso": é cortesia, presente, bônus. Nunca diga a data em que o lote acaba.</li><li>Uma mensagem busca só o próximo pequeno "sim". O objetivo é a ligação e a visita marcada.</li><li>Confirmação de visita é sempre afirmação, nunca pergunta.</li><li>Áudio: grave com as suas palavras, com energia. Não leia.</li></ul></div>'+
+   '<h2>Cadência 10x15 (anúncio, indicado e WhatsApp)</h2><p class="sub">10 contatos em 15 dias, contando do primeiro contato. Em cada passo, ligue primeiro; se não atender, mande a mensagem. Respondeu: vá para "Respondeu: levar para a ligação".</p>'+
+   '<table><tr><th>Contato</th><th>Dia</th><th>Objetivo</th><th>Como</th></tr>'+CAD.map(p=>'<tr><td>'+p.p+'º</td><td>Dia '+p.d+'</td><td>'+esc(p.obj)+'</td><td>'+esc(p.canal)+'</td></tr>').join('')+'</table>'+
+   '<b>Índice</b><ol class="ind">'+lista.map(t=>'<li>'+esc(t.n)+'</li>').join('')+'<li>Ficha de contatos para anotar</li></ol></div>';
+  lista.forEach(t=>{
+    h+='<div class="pg"><h2>'+esc(t.n)+'</h2><p class="sub">'+esc(t.d)+'</p>';
+    if(t.cad)CAD.forEach(p=>{const ls=scriptsDaTrilha(t.id,p.p);if(!ls.length)return;h+='<div class="passo">Contato '+p.p+' de 10 · Dia '+p.d+' · '+esc(p.obj)+' ('+esc(p.canal)+')</div>'+ls.map(s=>itImp(s,c,false)).join('')});
+    else h+=scriptsDaTrilha(t.id).map(s=>itImp(s,c,t.id!=='ligacao')).join('');
+    if(t.id==='ligacao')h+='<div class="passo">Anotações da ligação</div>'+'<div class="lin"></div>'.repeat(14);
+    h+='</div>';
+  });
+  const col=['Nome','WhatsApp','1º D0','2º D0','3º D2','4º D3','5º D5','6º D7','7º D9','8º D11','9º D13','10º D15','Agendou'];
+  h+='<div class="pg fic"><h2>Ficha de contatos</h2><p class="sub">Marque cada contato feito (L = ligou, M = mensagem, A = áudio, R = respondeu). Depois, registre tudo no Hub.</p><table class="ficha"><tr>'+col.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+('<tr>'+col.map(()=>'<td></td>').join('')+'</tr>').repeat(14)+'</table></div>';
+  $('imp').innerHTML=h;
+  setTimeout(()=>window.print(),100);
+}
 </script>
 </body>
 </html>

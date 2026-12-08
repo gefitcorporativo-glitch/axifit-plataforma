@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Central de Leads · AxiFit</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="axi-comum.js?v=20261208a"></script>
-<script src="scripts-lancamento.js?v=20261208a"></script>
+<script src="axi-comum.js?v=20261208b"></script>
+<script src="scripts-lancamento.js?v=20261208b"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 .conf{border:1.5px solid #E10600;background:#FFF5F4;border-radius:12px;padding:12px 14px;margin-bottom:12px}.conf .cb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
@@ -46,11 +46,42 @@
 .kc.atraso{border-left:4px solid #B42318}.kc.hoje{border-left:4px solid #D97706}
 .kc .ac{margin-top:7px;display:flex;gap:6px}
 .mais{text-align:center;font-size:12.5px;color:var(--mut);padding:4px}
-.hist{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;max-height:200px;overflow:auto}
-.hist div{font-size:13.5px;margin:5px 0}.hist b{font-weight:600}
+.lead3{max-width:1340px!important;width:96vw;padding:0!important;display:flex;flex-direction:column;height:92vh;overflow:hidden}
+.lead3 .mhead{padding:14px 20px;margin:0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lead3 .mhead h2{flex:0 1 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.pill{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#F7F8FA;color:#3A4049;white-space:nowrap}
+.pill.r{border-color:#F4B4AE;background:#FFF1EF;color:#B42318;font-weight:600}
+.l3{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr);gap:12px;padding:12px;background:#EEF0F3}
+.lc{overflow-y:auto;min-height:0;border-radius:14px;padding:14px 16px;border:1px solid var(--line);background:#fff}
+.lc.c1{background:#FAFAFB}
+.lc.c2{background:#FFF7F6;border-color:#F4B4AE;box-shadow:0 2px 12px rgba(200,16,46,.07);display:flex;flex-direction:column}
+.lc.c3{background:#F4F8FC;border-color:#D6E3F0}
+.ct{font:600 12.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:#5B616B;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.ct b{display:inline-flex;width:21px;height:21px;border-radius:50%;align-items:center;justify-content:center;background:#8A9099;color:#fff;font-size:12px}
+.c2>.ct{color:var(--red)}.c2>.ct b{background:var(--red)}.c3 .ct{color:#2F6FAE}.c3 .ct b{background:#2F6FAE}
+.ct.sub{margin:14px 0 8px;padding-top:12px;border-top:1px dashed #F4B4AE}
+.c1 .dados{grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--line)}
+.c2 .rod{position:sticky;bottom:-14px;background:#FFF7F6;margin:auto -16px -14px;padding:10px 16px 14px;border-top:1px solid #F4B4AE}
+.hist{font-size:13.5px}
+.hist .ev{background:#fff;border:1px solid #D6E3F0;border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.hist .ev .q{font-size:12px;color:var(--mut)}.hist .ev.sis{background:transparent;border-style:dashed}
+.sitb{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sitb button,.tabs button{font:600 12.5px Inter,sans-serif;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;color:#14171C}
+.sitb button.sug{border-color:var(--red);color:var(--red)}
+.sitb button.on{background:var(--red);border-color:var(--red);color:#fff}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px}
+.tabs button{border-radius:8px;padding:5px 8px;font-size:12px}
+.tabs button.feita{opacity:.5;text-decoration:line-through}
+.tabs button.sug{border-color:var(--red);color:var(--red)}
+.tabs button.on{background:#14171C;border-color:#14171C;color:#fff;opacity:1;text-decoration:none}
+.aviso{font-size:12.5px;color:#2F6FAE;margin:0 0 6px}
+@media(max-width:980px){.lead3 .mhead h2{flex:1}.lead3 .mhead .x{order:2}.pills{order:3;flex-basis:100%}.lead3{height:auto;max-height:none;overflow:visible}.l3{grid-template-columns:1fr}.lc{overflow:visible}.c2 .rod{position:static;margin:10px -16px -14px}}
+.hist-old{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;max-height:200px;overflow:auto}
+.hist b{font-weight:600}
 .dados{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;font-size:13.5px;background:#F7F8FA;border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .dados span{color:var(--mut);display:block;font-size:12px}
-.scr{border:1px solid #F4B4AE;background:#FFF8F7;border-radius:12px;padding:10px 12px;margin-bottom:12px}.scr summary{cursor:pointer;font-weight:700;font-size:14px}.scr .it{margin-top:10px}.scr .it b{font-size:13.5px}.scr .it p{white-space:pre-wrap;font-size:13.5px;margin:4px 0 6px;background:#fff;border-radius:8px;padding:8px 10px;border:1px solid var(--line)}.scr .it .bb{display:flex;gap:6px;flex-wrap:wrap}
+.scr{margin:0}.scr .it{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.scr summary{cursor:pointer;font-weight:700;font-size:14px}.scr .it{margin-top:10px}.scr .it b{font-size:13.5px}.scr .it p{white-space:pre-wrap;font-size:13.5px;margin:4px 0 6px;background:#fff;border-radius:8px;padding:8px 10px;border:1px solid var(--line)}.scr .it .bb{display:flex;gap:6px;flex-wrap:wrap}.scr .sit{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.scr .sit label{font-size:12.5px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;gap:3px;flex:1;min-width:200px}.scr .sit select{font-size:14px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}.scr .sit-i{margin-top:8px}
 .rod{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
 </style>
 </head>
@@ -76,16 +107,23 @@
 </main>
 <footer class="ax-rod">Metodologia GeFit</footer>
 
-<div class="fundo" id="m-lead"><div class="modal">
-  <div class="mhead"><h2 id="l-tit">Lead</h2><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>
-  <div class="dados" id="l-dados"></div>
-  <div class="conf" id="l-conf" hidden>
+<div class="fundo" id="m-lead"><div class="modal lead3">
+  <div class="mhead"><h2 id="l-tit">Lead</h2><div class="pills" id="l-pills"></div><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>
+  <div class="l3">
+  <section class="lc c1"><div class="ct"><b>1</b>Cliente</div>
+    <div class="dados" id="l-dados"></div>
+    <div class="conf" id="l-conf" hidden>
     <b>Este contato foi cadastrado no começo do lançamento. Confira no SCA:</b>
     <div class="cb"><button class="btn pri" onclick="confAcao('lead')">Ainda é lead: seguir na cadência</button><button class="btn" onclick="confAcao('venda')">Comprou: registrar a venda</button><button class="btn" onclick="confAcao('aluno')">Já era aluno, não comprou no lançamento</button></div>
     <div class="info">Se for lead, ele volta para Leads novos com contato marcado para hoje. Nada é apagado.</div>
   </div>
-  <details class="scr" id="l-scr" open></details>
-  <div class="campo" data-c="canal"><span class="lb">Como foi o contato</span><div class="chips">
+    <div class="campo" data-c="resp" id="l-resp-c" hidden><label for="l-resp">Consultor responsável</label><select id="l-resp"></select></div>
+    <a class="btn wa" id="l-wa" target="_blank" rel="noopener" style="width:100%;justify-content:center">Abrir conversa no WhatsApp</a>
+  </section>
+  <section class="lc c2"><div class="ct"><b>2</b>O que fazer agora<a href="#" onclick="document.querySelector('#m-lead .reg').scrollIntoView({behavior:'smooth',block:'start'});return false" style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600">Registrar contato ↓</a></div>
+    <div class="scr" id="l-scr"></div>
+    <div class="reg"><div class="ct sub">Registrar este contato</div>
+    <div class="campo" data-c="canal"><span class="lb">Como foi o contato</span><div class="chips">
     <label><input type="radio" name="canal" value="ligacao"> Ligação</label>
     <label><input type="radio" name="canal" value="mensagem"> Mensagem</label>
     <label><input type="radio" name="canal" value="ligacao_mensagem"> Ligação e mensagem</label>
@@ -112,17 +150,14 @@
   <div class="campo" id="l-perd-c" hidden><label for="l-perd">Motivo</label><select id="l-perd"><option>Sem resposta depois da cadência</option><option>Preço</option><option>Sem limite no cartão</option><option>Distância ou horário</option><option>Escolheu outra academia</option><option>Não quer treinar agora</option><option>Outro</option></select></div>
   <div class="lin">
     <div class="campo"><label for="l-etapa">Etapa</label><select id="l-etapa"></select></div>
-    <div class="campo" data-c="resp" id="l-resp-c" hidden><label for="l-resp">Consultor responsável</label><select id="l-resp"></select></div>
-    <div class="campo" data-c="prox" id="l-prox-c"><label for="l-prox">Próximo contato</label><input type="datetime-local" id="l-prox"><div class="info" id="l-prox-info"></div></div>
+        <div class="campo" data-c="prox" id="l-prox-c"><label for="l-prox">Próximo contato</label><input type="datetime-local" id="l-prox"><div class="info" id="l-prox-info"></div></div>
   </div>
   <div class="campo"><label for="l-obs">Observação</label><input id="l-obs" placeholder="O que foi conversado"></div>
   <div class="erro" id="l-erro"></div>
-  <div class="hist" id="l-hist"></div>
-  <div class="rod">
-    <a class="btn wa" id="l-wa" target="_blank" rel="noopener">Abrir WhatsApp</a>
-    <span style="flex:1"></span>
-    <button class="btn" onclick="fechar()">Cancelar</button>
-    <button class="btn pri" id="l-ok" onclick="salvar()">Salvar</button>
+    </div>
+    <div class="rod"><span style="flex:1"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn pri" id="l-ok" onclick="salvar()">Salvar</button></div>
+  </section>
+  <section class="lc c3"><div class="ct"><b>3</b>Histórico de contatos</div><div class="hist" id="l-hist"></div></section>
   </div>
 </div></div>
 
@@ -448,13 +483,27 @@ async function assumir(id){
   catch(e){toast('Não foi possível assumir. Rode o SQL da Central de Leads.')}
 }
 function localDT(d){const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)}
+function sugCad(l){if(!l||!scrSit||!(TRILHAS.find(t=>t.id===scrSit.tr)||{}).cad)return null;const d=proximoDaCadencia(l,tentativasDe(l));return d?localDT(d):null}
 function sugestaoProx(){const d=new Date();d.setDate(d.getDate()+2);if(d.getDay()===0)d.setDate(d.getDate()+1);d.setHours(10,0,0,0);return localDT(d)}
-let scrAtuais=[];
-function renderScripts(l){
-  const e=etapaDe(l),ls=scriptsDoLead(l,e),c={nome:primeiroNome(l.nome),eu:AX_USER.papel==='admin'?'':primeiroNome(AX_USER.nome),indicador:primeiroNome(l.indicado_por_nome||''),lote:AX_CAMP.lote_atual||'lote1'};
+let scrAtuais=[],scrSit=null;
+function renderScripts(l,trEsc,passoEsc){
+  const e=etapaDe(l),tent=tentativasDe(l),sug=situacaoDoLead(l,e,tent);
+  const tr=trEsc||sug.tr,trO=TRILHAS.find(t=>t.id===tr)||TRILHAS[0];
+  const pSug=(tr===sug.tr&&sug.passo)||Math.min(tent.length+1,10);
+  let passo=trO.cad?(passoEsc||pSug):null;
+  scrSit={tr,passo};
+  const ls=scriptsDaTrilha(tr,passo),c={nome:primeiroNome(l.nome),eu:AX_USER.papel==='admin'?'':primeiroNome(AX_USER.nome),indicador:primeiroNome(l.indicado_por_nome||''),lote:AX_CAMP.lote_atual||'lote1'};
   scrAtuais=ls.map(s=>({s,t:scriptTexto(s,c)}));
-  $('l-scr').hidden=!ls.length;
-  $('l-scr').innerHTML='<summary>Mensagem da etapa ('+ls.length+') · <a href="scripts.html" target="_blank" style="font-weight:500">ver todos os scripts</a></summary>'+scrAtuais.map((x,i)=>'<div class="it"><b>'+esc(x.s.titulo)+(x.s.tipo==='audio'?' (áudio, grave com suas palavras)':'')+'</b><p>'+esc(x.t)+'</p><div class="bb"><button class="btn sm" onclick="copiarScr('+i+')">Copiar</button>'+(x.s.tipo==='texto'&&l.whatsapp_norm?'<a class="btn sm wa" target="_blank" rel="noopener" href="'+wpp(l.whatsapp_norm)+'?text='+encodeURIComponent(x.t)+'">Abrir no WhatsApp com o texto</a>':'')+'</div></div>').join('');
+  let h='<div class="sitb">'+TRILHAS.map(t=>'<button class="'+(t.id===tr?'on ':'')+(t.id===sug.tr?'sug':'')+'" title="'+esc(t.d)+'" onclick="renderScripts(atual,\''+t.id+'\')">'+esc(t.n)+(t.id===sug.tr?' ★':'')+'</button>').join('')+'</div>';
+  h+='<div class="info" style="margin-bottom:6px">'+esc(trO.d)+(tr===sug.tr?'':' <a href="#" onclick="renderScripts(atual);return false">Voltar para a sugerida</a>')+'</div>';
+  if(trO.cad){
+    h+='<div class="tabs">'+CAD.map(p=>'<button class="'+(p.p===passo?'on ':'')+(p.p===pSug?'sug ':'')+(p.p<=tent.length?'feita':'')+'" title="Dia '+p.d+' · '+esc(p.obj)+'" onclick="renderScripts(atual,\''+tr+'\','+p.p+')">T'+p.p+' · D'+p.d+'</button>').join('')+'</div>';
+    const pr=CAD[passo-1];
+    h+='<div class="info" style="margin-bottom:6px"><b>Contato '+passo+' de 10 · Dia '+pr.d+' · '+esc(pr.obj)+'.</b> '+esc(pr.canal)+'. Ligue primeiro; se não atender, mande a mensagem.'+(tent.length?' Já são '+tent.length+' contato'+(tent.length>1?'s':'')+(sug.dia!=null?', hoje é o dia '+sug.dia+' da cadência.':'.'):' Nenhum contato ainda.')+'</div>';
+    if(passo!==pSug)h+='<div class="aviso">Você está consultando o contato '+passo+'. O registro abaixo continua sendo do contato '+pSug+'.</div>';
+  }
+  h+=scrAtuais.map((x,i)=>'<div class="it"><b>'+esc(x.s.titulo)+' · '+esc(TIPO_NOME[x.s.tipo]||'')+'</b><div class="info">'+esc(x.s.quando)+'</div><p>'+esc(x.t)+'</p>'+(['texto','audio','video'].includes(x.s.tipo)?'<div class="bb"><button class="btn sm" onclick="copiarScr('+i+')">Copiar</button>'+((x.s.tipo==='texto'||x.s.tipo==='video')&&l.whatsapp_norm?'<a class="btn sm wa" target="_blank" rel="noopener" href="'+wpp(l.whatsapp_norm)+'?text='+encodeURIComponent(x.t)+'">Abrir no WhatsApp com o texto</a>':'')+'</div>':'')+'</div>').join('')||'<p class="info">Sem script para esta situação.</p>';
+  $('l-scr').innerHTML=h;
 }
 function copiarScr(i){navigator.clipboard.writeText(scrAtuais[i].t).then(()=>toast('Mensagem copiada'),()=>toast('Não foi possível copiar'))}
 function abrirLead(id,alvo){
@@ -476,9 +525,17 @@ function abrirLead(id,alvo){
   $('l-agt').value=l.agendamento_tipo||(fo.lista?'matricula':'visita');$('l-agd').value=l.agendamento_em?localDT(l.agendamento_em):'';
   if(alvo){const c=document.querySelector('input[name=canal][value=nenhum]');c.checked=true}
   $('l-wa').href=wpp(l.whatsapp_norm)||'#';$('l-wa').hidden=!l.whatsapp_norm;
-  const t=tentativasDe(l).slice().reverse();
-  $('l-hist').innerHTML=t.length?'<b>Histórico</b>'+t.map(x=>'<div>'+dataHoraBR(x.em)+' · <b>'+esc(x.por||'')+'</b> · '+esc(CANAL[x.canal]||'')+(x.resultado?' · '+esc(RES[x.resultado]||''):'')+(x.etapa?' → '+esc((fo.etapas.find(e=>e.id===x.etapa)||{}).n||''):'')+(x.obs?'<br><span class="info">'+esc(x.obs)+'</span>':'')+'</div>').join(''):'<span class="info">Nenhuma tentativa registrada ainda.</span>';
-  mudou();$('m-lead').classList.add('on');
+  const t=tentativasDe(l),evs=[];
+  t.forEach((x,k)=>evs.push({em:x.em,h:'<b>Contato '+(k+1)+'</b> · '+esc(CANAL[x.canal]||'')+(x.resultado?' · '+esc(RES[x.resultado]||''):'')+(x.etapa?' → '+esc((fo.etapas.find(e=>e.id===x.etapa)||{}).n||''):''),q:esc(x.por||''),o:x.obs}));
+  (Array.isArray(l.historico)?l.historico:[]).forEach(x=>{if(!x||!x.data)return;evs.push({sis:1,em:x.data,h:x.importado||x.funil?'Entrou por importação de lista'+(x.funil&&x.funil!=='leads'?' ('+esc((funilObj(x.funil)||{}).nome||x.funil)+')':''):'Entrou no Hub'+(x.origem?' · '+esc(ORIGEM[x.origem]||x.origem):''),q:esc(x.por||'cadastro pelo link')})});
+  if(!evs.some(x=>x.sis))evs.push({sis:1,em:l.created_at,h:'Chegou'+(l.origem?' · '+esc(ORIGEM[l.origem]||l.origem):''),q:''});
+  if(l.venda_data)evs.push({sis:1,em:String(l.venda_data).slice(0,10)+'T12:00:00',h:'<b>Venda registrada</b> · '+esc({novo:'Anual novo',renovacao:'Anual renovação',upgrade:'Upgrade',outro:'Mensal ou outro plano'}[l.venda_tipo]||''),q:esc([l.venda_consultor?'fechou: '+l.venda_consultor:'',l.venda_lancado_por?'lançou: '+l.venda_lancado_por:''].filter(Boolean).join(' · '))});
+  if(l.agendamento_em&&etapaDe(l)==='agendado')evs.push({sis:1,em:l.agendamento_em,h:esc(AGENDA[l.agendamento_tipo]||'Visita agendada')+' para '+dataHoraBR(l.agendamento_em),q:''});
+  evs.sort((a,b)=>String(b.em).localeCompare(String(a.em)));
+  $('l-hist').innerHTML=(t.length?'':'<p class="info">Nenhuma tentativa registrada ainda. Use o bloco 2 para registrar o primeiro contato.</p>')+evs.map(x=>'<div class="ev'+(x.sis?' sis':'')+'"><div class="q">'+(x.em?dataHoraBR(x.em):'')+(x.q?' · '+x.q:'')+'</div><div>'+x.h+'</div>'+(x.o?'<div class="info">'+esc(x.o)+'</div>':'')+'</div>').join('');
+  {const e=etapaDe(l),sg=situacaoDoLead(l,e,t);
+   $('l-pills').innerHTML='<span class="pill">'+esc(fo.nome||'Leads novos')+'</span><span class="pill r">Etapa: '+esc((fo.etapas.find(x=>x.id===e)||{}).n||e)+'</span>'+(sg.passo&&!etapaFim(e)?'<span class="pill">Contato '+sg.passo+' de 10</span>':'')+'<span class="pill">👤 '+esc(l.consultora_id||'sem consultor')+'</span><span class="pill">'+esc(ORIGEM[l.origem]||l.origem||'Cadastro')+'</span>'+(l.indicado_por_codigo?'<span class="pill">Indicado por '+esc(primeiroNome(l.indicado_por_nome||l.indicado_por_codigo))+'</span>':'');}
+  mudou();$('m-lead').classList.add('on');document.querySelectorAll('#m-lead .lc').forEach(c=>c.scrollTop=0);
 }
 function fechar(){$('m-lead').classList.remove('on');atual=null}
 document.querySelectorAll('#m-lead input[type=radio]').forEach(x=>x.addEventListener('change',()=>{
@@ -486,7 +543,7 @@ document.querySelectorAll('#m-lead input[type=radio]').forEach(x=>x.addEventList
   const mapa=fo.lista?{sem_resposta:null,respondeu:'atendimento',agendou:'agendado',compareceu:'agendado',fechou_anual:'ganho',fechou_mensal:'ganho',perdido:'perdido'}:RES_ETAPA;
   if(r&&mapa[r])$('l-etapa').value=mapa[r];
   if(atual&&x.value!=='nenhum'&&etapaDe(atual)===fo.ini&&$('l-etapa').value===fo.ini&&(x.name==='canal'||r==='sem_resposta'))$('l-etapa').value=fo.prim;
-  if(r&&!$('l-prox').value&&!['fechou_anual','fechou_mensal','perdido'].includes(r))$('l-prox').value=sugestaoProx();
+  if(r&&!$('l-prox').value&&!['fechou_anual','fechou_mensal','perdido'].includes(r))$('l-prox').value=sugCad(atual)||sugestaoProx();
   mudou();
 }));
 $('l-etapa').addEventListener('change',mudou);$('l-prox').addEventListener('change',mudou);
